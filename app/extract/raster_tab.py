@@ -1631,6 +1631,14 @@ def _vibratos(dark, groups, spacing: float, k: float) -> list[Char]:
 # (engraved_tab: _LEGATO_LETTERS, _RANGE_MARKS). Read words are compared without spaces and
 # dots, in capitals; "H"/"P" only as printed (a lowercase "p" is a dynamic, not a pull-off).
 _MARK_WORDS = {"PM": "P.M.", "LETRING": "letring", "PH": "PH", "AH": "AH", "NH": "N.H."}
+# A section label printed over a staff ("Intro", "Verse 2", "Guitar Solo", "Refrão"): a picture
+# has no bold font to tell it by, as a PDF has, so it is told by one of these words in it.
+_SECTION_WORDS = re.compile(
+    r"\b(?:intro|introduction|introdução|introducao|verse|verso|pre-?chorus|chorus|refrão|refrao|"
+    r"bridge|ponte|solo|outro|interlude|interlúdio|interludio|riff|break|breakdown|instrumental|"
+    r"ending|final)\b",
+    re.IGNORECASE,
+)
 _LEGATO_WORDS = {"H", "P"}
 
 
@@ -1726,6 +1734,7 @@ def _technique_marks(gray, dark, groups, spacing: float, k: float) -> tuple[list
     for ((bx0, by0, bx1, by1), _), read in zip(entries, texts, strict=True):
         text = _mark_text(read.strip())
         if text is None:
+            chars.extend(_section_label(read.strip(), (bx0, by0, bx1, by1), groups, spacing, k))
             continue
         step = (bx1 - bx0) / len(text)
         # "H"/"P" only where the tab reader takes them, just above a staff: a stray letter read
@@ -1753,6 +1762,21 @@ def _technique_marks(gray, dark, groups, spacing: float, k: float) -> tuple[list
                 segments.append(Segment(a * k, min(a + spacing, a1) * k, y_line, y_line))
             end = x + w
     return chars, segments
+
+
+def _section_label(read: str, box, groups, spacing: float, k: float) -> list[Char]:
+    """A word read over a staff that names a section ("Chorus", "Verse 2"), as bold characters:
+    the tab reader takes bold text over the staff for section labels. [] for any other word."""
+    x0, y0, x1, y1 = box
+    over = any(g[0][0] - 5 * spacing <= (y0 + y1) / 2 < g[0][0] for g in groups)
+    if not over or not _SECTION_WORDS.search(read) or not re.fullmatch(r"[\w\s'.&/-]+", read):
+        return []
+    step = (x1 - x0) / len(read)
+    return [
+        Char(ch, (x0 + j * step) * k, (x0 + (j + 1) * step) * k, y0 * k, y1 * k, "OCR-Bold")
+        for j, ch in enumerate(read)
+        if not ch.isspace()
+    ]
 
 
 def _read_boxes(gray, boxes) -> list[str]:

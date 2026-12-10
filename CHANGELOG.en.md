@@ -7,6 +7,7 @@ Changes accumulate under `[Unreleased]`; the version only goes up when several a
 
 ## [Unreleased]
 ### Added
+- Section names in tab pictures (OCR): the text over the staff with a word such as Intro, Verse, Chorus, Bridge, Solo, Riff, Outro or Refrão ("Guitar Solo", "Verse 2") becomes a section marker in the GP5, as in PDFs.
 - Tuplets in tab pictures (OCR): the number (3, 5, 6 or 7) beyond the stems, in a bracket or under its notes' beam, is now read, and the bar gets its exact rhythm instead of an estimate. In PDFs too, a tuplet of beamed notes with its number and no bracket (as MuseScore prints it) is now read.
 - Chord names in editors' tabs: the symbols above the tab ("Am", "G/B", "C#m7b5"…) go into the GP5, on the beat of the note under each, with a diagram of what is played until the next name. Guitar Pro and the score show them above the staff, and the 3D highway uses them instead of the name worked out from the notes.
 - rit. / rall. / accel. in editors' tabs: the tempo changes little by little, a step on each beat, from where it is printed to the end of its dashed line, down or up to the tempo printed next ("♩ = 80"); without one, to 75 % (rit.) or 133 % (accel.). "a tempo" goes back to the tempo before. The report shows each once ("rit. 100→75 in bar 2"), and the score, the 3D highway and the video/audio follow it.

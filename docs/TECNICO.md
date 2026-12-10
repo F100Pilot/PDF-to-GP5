@@ -11,7 +11,7 @@ veja o [manual](MANUAL.md).
 |---|---|---|
 | Tab em texto (monoespaçado) | `e|--0--3h5--|` impresso de um `.txt` / site | ✅ |
 | Tab gravada por editor | Exportação PDF do Guitar Pro, MuseScore, TuxGuitar | ⚠️ experimental |
-| Imagem de tab gravada (OCR) | Print/screenshot PNG, JPEG ou WebP; PDF só com imagens (print guardado como PDF, digitalização) | ⚠️ experimental: números, linhas das cordas, barras de compasso, ritmo desenhado e técnicas escritas (H/P, P.M., let ring, harmónicos), slides, vibrato, ligaduras, arcos de legato e bends |
+| Imagem de tab gravada (OCR) | Print/screenshot PNG, JPEG ou WebP; PDF só com imagens (print guardado como PDF, digitalização) | ⚠️ experimental: números, linhas das cordas, barras de compasso, ritmo desenhado e técnicas escritas (H/P, P.M., let ring, harmónicos), slides, vibrato, ligaduras, arcos de legato, bends, quiálteras e nomes das secções |
 | Imagem de tab em texto | Print de `e|--0--3h5--|` | ❌ ainda não (sem linhas das cordas desenhadas) |
 
 - 4–8 cordas (baixo, guitarra 6/7/8 cordas); afinação lida das etiquetas (`e B G D A D` → Drop D) ou escolhida manualmente.
@@ -215,7 +215,7 @@ Atrás de um reverse proxy, o rate limiting usa o IP do proxy a menos que se con
 
 - Tabs em texto com fonte proporcional desalinham as colunas; acordes podem ser separados.
 - Em tabs gravadas, hastes/figuras rítmicas, técnicas desenhadas como curvas e a pauta de notação não são interpretadas.
-- Em imagens (OCR): números, linhas das cordas, barras de compasso, ritmo desenhado e técnicas escritas (H/P, P.M., let ring, harmónicos), slides, vibrato, ligaduras e bends (a 1000 px os bends falham mais); "(1)" pode sair "11"; números que tocam na linha da corda (sem o espaço em branco que os editores deixam) ou imagens muito pequenas podem falhar. Tab em texto numa imagem ainda não é lida.
+- Em imagens (OCR): números, linhas das cordas, barras de compasso, ritmo desenhado e técnicas escritas (H/P, P.M., let ring, harmónicos), slides, vibrato, ligaduras, bends (a 1000 px os bends falham mais), quiálteras e nomes das secções (só com uma palavra conhecida: Intro, Verse, Chorus, Solo…, porque uma imagem não diz o que é negrito); "(1)" pode sair "11"; números que tocam na linha da corda (sem o espaço em branco que os editores deixam) ou imagens muito pequenas podem falhar. Tab em texto numa imagem ainda não é lida.
 - Uma track por PDF (dentro de cada PDF, linhas com número de cordas diferente do maioritário são ignoradas, com aviso). Máximo de 7 tracks (canais MIDI da porta 1, sem o canal de percussão).
 - Acordes por extenso e, nas tabs em texto, mudanças de compasso e ritardando/accelerando ("rit.", "accel.", lidos só nos PDFs de editores) não são convertidos. Repetições, voltas, D.C./D.S./Coda/Fine e marcas de tempo só são lidos por cima da própria tab (numa pauta com notação e tab, os sinais impressos só na notação não são lidos). O GP5 guarda cada sinal de navegação (Segno, Coda, D.S. al Coda…) uma só vez por música.
 

@@ -7,6 +7,7 @@ As alterações acumulam-se em `[Unreleased]`; a versão só sobe quando várias
 
 ## [Unreleased]
 ### Adicionado
+- Nomes das secções nas tabs em imagem (OCR): o texto por cima da pauta com uma palavra como Intro, Verse, Chorus, Bridge, Solo, Riff, Outro ou Refrão ("Guitar Solo", "Verse 2") passa a marcador de secção no GP5, como nos PDFs.
 - Quiálteras nas tabs em imagem (OCR): o número (3, 5, 6 ou 7) por baixo das hastes, num parêntese recto ou por baixo da barra das suas notas, passa a ser lido, e o compasso fica com o ritmo exato em vez de estimado. Também nos PDFs, uma quiáltera de notas unidas por uma barra com o número sem parêntese (como o MuseScore a imprime) passa a ser lida.
 - Nomes dos acordes nas tabs de editor: os símbolos por cima da tab ("Am", "G/B", "C#m7b5"…) passam para o GP5, no tempo da nota debaixo de cada um, com o diagrama do que se toca até ao nome seguinte. O Guitar Pro e a partitura mostram-nos por cima da pauta, e a pista 3D usa-os em vez do nome calculado pelas notas.
 - rit. / rall. / accel. nas tabs de editor: o andamento muda aos poucos, um pouco em cada tempo, desde onde está escrito até ao fim da linha tracejada, até ao andamento escrito a seguir ("♩ = 80"); sem ele, até 75 % (rit.) ou 133 % (accel.). "a tempo" volta ao andamento de antes. O relatório mostra cada um uma vez ("rit. 100→75 no c. 2"), e a partitura, a pista 3D e o vídeo/áudio seguem-no.

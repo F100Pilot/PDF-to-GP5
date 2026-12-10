@@ -13,7 +13,7 @@ Ideias por fazer. Cada item diz em que projeto se faz: **PDF-to-GP5** (esta apli
 - [x] **Ritmo desenhado numa imagem**: hastes, barras, meias-barras, bandeiras, pontos e pausas na pauta, entregues ao leitor de ritmo dos PDFs vetoriais (96,5 % dos compassos iguais ao PDF nos 13 de teste; 100 % na Jet Lag).
 - [x] **Fase 3: técnicas desenhadas numa imagem**: bends (com release e pre-bend), slides, ligaduras, arcos de legato e vibrato.
 - [x] **Quiálteras numa imagem** (o "3" por baixo das barras, ou num parêntese recto): lidas como nos PDFs, para 3, 5, 6 e 7.
-- [ ] **Nomes das secções numa imagem** (Intro, Verse, Chorus… a negrito por cima da pauta).
+- [x] **Nomes das secções numa imagem** (Intro, Verse, Chorus… por cima da pauta): lidos quando têm uma palavra conhecida (Intro, Verse, Chorus, Bridge, Solo, Riff, Outro, Refrão…); uma imagem não diz o que é negrito.
 - [ ] **Vários prints na mesma track**: hoje uma imagem é uma track; vários prints da mesma parte têm de ir num PDF.
 - [x] **Título, artista e BPM de uma imagem**: lidos do texto por cima da primeira pauta (deteção + reconhecimento de texto do RapidOCR), com a afinação.
 - [x] **Compasso de uma imagem**: os dois números grandes na pauta (no início ou numa mudança), lidos só como dígitos.

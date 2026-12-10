@@ -10,7 +10,7 @@ Formats read, how it works, API, security, configuration and development. To use
 |---|---|---|
 | Text tab (monospaced) | `e|--0--3h5--|` printed from a `.txt` / website | ✅ |
 | Engraved tab from an editor | PDF export from Guitar Pro, MuseScore, TuxGuitar | ⚠️ experimental |
-| Engraved tab image (OCR) | PNG, JPEG or WebP screenshot; image-only PDF (a screenshot saved as PDF, a scan) | ⚠️ experimental: numbers, string lines, bar lines, drawn rhythm and written techniques (H/P, P.M., let ring, harmonics), slides, vibrato, ties, legato arcs and bends |
+| Engraved tab image (OCR) | PNG, JPEG or WebP screenshot; image-only PDF (a screenshot saved as PDF, a scan) | ⚠️ experimental: numbers, string lines, bar lines, drawn rhythm and written techniques (H/P, P.M., let ring, harmonics), slides, vibrato, ties, legato arcs, bends, tuplets and section names |
 | Text tab as an image | Screenshot of `e|--0--3h5--|` | ❌ not yet (no drawn string lines) |
 
 - 4–8 strings (bass, 6/7/8-string guitar); tuning read from the labels (`e B G D A D` → Drop D) or chosen manually.
@@ -214,7 +214,7 @@ Behind a reverse proxy, rate limiting uses the proxy's IP unless you configure `
 
 - Text tabs in a proportional font misalign the columns; chords may be split.
 - In engraved tabs, stems/rhythmic note values, techniques drawn as curves and the notation staff are not interpreted.
-- In images (OCR): numbers, string lines, bar lines, drawn rhythm and written techniques (H/P, P.M., let ring, harmonics), slides, vibrato, ties and bends (at 1000 px bends fail more); "(1)" may come out as "11"; numbers that touch the string line (without the white space editors leave) or very small images may fail. A text tab in an image is not read yet.
+- In images (OCR): numbers, string lines, bar lines, drawn rhythm and written techniques (H/P, P.M., let ring, harmonics), slides, vibrato, ties, bends (at 1000 px bends fail more), tuplets and section names (only with a known word: Intro, Verse, Chorus, Solo…, since a picture does not say what is bold); "(1)" may come out as "11"; numbers that touch the string line (without the white space editors leave) or very small images may fail. A text tab in an image is not read yet.
 - One track per PDF (within each PDF, lines with a number of strings different from the majority are ignored, with a warning). Maximum of 7 tracks (MIDI channels of port 1, without the percussion channel).
 - Spelled-out chords and, in text tabs, time signature changes and ritardando/accelerando ("rit.", "accel.", read only in editors' PDFs) are not converted. Repeats, endings, D.C./D.S./Coda/Fine and tempo marks are only read above the tab itself (on a staff with notation and tab, signs printed only on the notation are not read). GP5 stores each navigation sign (Segno, Coda, D.S. al Coda…) only once per song.
 

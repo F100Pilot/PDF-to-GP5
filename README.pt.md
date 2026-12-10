@@ -54,7 +54,7 @@ pratique-as no browser, com:
 - **A qualidade conta.** Use a página inteira, com pelo menos 1000 px de largura, sem as barras do browser à volta. Imagens pequenas, desfocadas ou muito comprimidas (JPEG) dão números errados, notas a mais ou compassos em falta.
 - **Os números podem ser mal lidos** (um 0 a negrito lido como 6 ou 9, por exemplo). O relatório avisa para os conferir, e **Corrigir notas** corrige-os na tab.
 - **O ritmo** é lido das hastes, barras e pausas desenhadas quando estão nítidas; senão é estimado pelo espaçamento das notas, compasso a compasso.
-- **Ainda não é lido nas imagens:** nomes das secções (Intro, Verse…) e tabs escritas em texto (`e|--0--3--|`) dentro de uma imagem.
+- **Ainda não é lido nas imagens:** nomes de secção sem uma palavra como Intro, Verse, Chorus ou Solo, e tabs escritas em texto (`e|--0--3--|`) dentro de uma imagem.
 - **Uma imagem é uma track.** Para juntar vários prints da mesma parte, ponha-os num só PDF.
 
 ## Ainda não suportado

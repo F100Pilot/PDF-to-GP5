@@ -40,7 +40,7 @@ and YouTube video in sync, an A–B loop, a metronome and a library of your song
 - **Quality matters.** Use the whole page, at least 1000 px wide, without the browser's bars around it. Small, blurred or heavily compressed (JPEG) pictures give wrong numbers, extra notes or missing bars.
 - **Numbers can be misread** (a bold 0 read as 6 or 9, for example). The report warns you to check them, and **Correct notes** fixes them on the tab.
 - **Rhythm** is read from the drawn stems, beams and rests when they are clear; otherwise it is estimated from the spacing of the notes, bar by bar.
-- **Not read in pictures yet:** section names (Intro, Verse…), and tabs written as plain text (`e|--0--3--|`) inside a picture.
+- **Not read in pictures yet:** section names without a word such as Intro, Verse, Chorus or Solo, and tabs written as plain text (`e|--0--3--|`) inside a picture.
 - **One picture is one track.** To combine several screenshots of the same part, put them in one PDF.
 
 ## Not supported yet

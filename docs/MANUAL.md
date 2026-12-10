@@ -160,7 +160,7 @@ Abra **Definições** no menu à esquerda.
 
 - O melhor resultado é com a página inteira, a 1000 px de largura ou mais.
 - O OCR lê os números, as linhas das cordas, as barras de compasso, o ritmo desenhado e as letras da afinação.
-- Também lê as técnicas desenhadas: bends (com release e pre-bend), slides, ligaduras, vibrato, H/P, P.M., let ring e harmónicos, e as quiálteras. Os nomes das secções ainda não são lidos.
+- Também lê as técnicas desenhadas: bends (com release e pre-bend), slides, ligaduras, vibrato, H/P, P.M., let ring e harmónicos, e as quiálteras; e os nomes das secções por cima da pauta que tenham uma palavra como Intro, Verse, Chorus, Bridge, Solo, Riff ou Outro ("Guitar Solo", "Verse 2").
 - Uma imagem é uma track. Para juntar vários prints da mesma parte, ponha-os num único PDF.
 - Confira sempre as notas: o relatório avisa quando algo é incerto.
 
@@ -169,7 +169,7 @@ Abra **Definições** no menu à esquerda.
 - **A qualidade conta**: imagens pequenas, desfocadas ou muito comprimidas (JPEG) dão números errados, notas a mais ou compassos em falta. Prefira PNG e corte as barras do browser.
 - **Números mal lidos**: um 0 a negrito pode sair 6 ou 9, um "(1)" pode sair "11". Corrija-os na partitura com **Corrigir notas** ([secção 6](#corrigir-notas)).
 - **Ritmo**: é lido das hastes, barras e pausas quando estão nítidas; senão é estimado pelo espaçamento das notas, compasso a compasso.
-- **Ainda não lido nas imagens**: nomes das secções e tabs em texto (`e|--0--3--|`) dentro de uma imagem.
+- **Ainda não lido nas imagens**: nomes de secção sem nenhuma dessas palavras, e tabs em texto (`e|--0--3--|`) dentro de uma imagem.
 
 ### Abrir um ficheiro Guitar Pro
 
@@ -367,7 +367,7 @@ Converter a mesma música outra vez substitui o ficheiro Guitar Pro e mantém o 
 ## 14. Limitações
 
 - Tabs em texto com fonte proporcional (não monoespaçada) desalinham as colunas.
-- Nas imagens não são lidos os nomes das secções, e as técnicas lidas devem ser conferidas. Tab em texto numa imagem também não é lida.
+- Nas imagens só são lidos os nomes de secção com uma palavra conhecida (Intro, Verse, Chorus, Solo…), e as técnicas lidas devem ser conferidas. Tab em texto numa imagem também não é lida.
 - O ritmo estimado pelo espaçamento é uma aproximação: confira-o na partitura.
 - Uma track por PDF, no máximo 7 tracks.
 - **Corrigir notas** muda o traste e a duração, ou apaga a nota; não muda a corda nem acrescenta notas, e só faz tercinas (não outras quiálteras).

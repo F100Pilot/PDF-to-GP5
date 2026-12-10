@@ -313,6 +313,23 @@ def test_tuplets_in_the_drawn_rhythm_are_read(width, image_format):
     assert result.report["tracks"][0]["rhythm_from_notation"] == 3
 
 
+@pytest.mark.parametrize(("width", "image_format"), [(1300, "PNG"), (2000, "PNG"), (1300, "JPEG")])
+def test_section_names_over_the_staff_are_read_from_a_picture(width, image_format):
+    """ "Intro" and "Guitar Solo" over the staff become the GP5's section markers, as in the PDF;
+    other words there ("Moderato", a chord name) do not."""
+    import guitarpro as gp
+
+    bars = [[(1, 0), (2, 1), (3, 2)], [(1, 3), (2, 3), (3, 2)], [(1, 5), (2, 5), (3, 4)]]
+    words = [
+        (0, 62, "Intro", "Helvetica-Bold", 9),
+        (0, 222, "Guitar Solo", "Helvetica-Bold", 9),
+        (0, 382, "Moderato", "Helvetica-Bold", 9),
+    ]
+    picture = tab_png(engraved_tab_pdf([bars], words=words, knockout=True), width=width, image_format=image_format)
+    song = gp.parse(io.BytesIO(convert(picture, ConversionOptions()).gp5))
+    assert [(m.number, m.marker.title) for m in song.measureHeaders if m.marker] == [(1, "Intro"), (2, "Guitar Solo")]
+
+
 def test_page_with_text_as_outlines_is_read_by_ocr(monkeypatch):
     # "Microsoft Print to PDF" of a web page (Songsterr) draws the numbers and words as outlines:
     # staff lines found, but no text. Such a page is read as a picture.
