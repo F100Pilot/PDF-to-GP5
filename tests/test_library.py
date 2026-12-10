@@ -289,3 +289,31 @@ def test_an_export_with_a_damaged_song_is_refused_before_anything_is_stored(stor
             archive.writestr(name, data)
     assert _import(local, buffer.getvalue()).status_code == 422
     assert store.songs() == []
+
+
+def test_a_songs_folder_opens_on_this_computer(store, local, monkeypatch):
+    """"Abrir pasta": the song's subfolder in the file manager; the folder comes from the library,
+    the id is only matched against it."""
+    opened = []
+    monkeypatch.setattr(main, "_show_in_file_manager", opened.append)
+    song_id = _save(local).json()["id"]
+    assert local.post(f"/api/library/{song_id}/folder").status_code == 204
+    assert opened == [store.root / song_id]
+    assert local.post("/api/library/..%2F..%2Fetc/folder").status_code in (404, 405)  # no such route or song
+    assert local.post("/api/library/Nenhuma/folder").status_code == 404
+    assert len(opened) == 1
+
+
+def test_a_folder_that_cannot_be_opened_says_why(store, local, monkeypatch):
+    def no_file_manager(folder):
+        raise FileNotFoundError(2, "No such file or directory", "xdg-open")
+
+    monkeypatch.setattr(main, "_show_in_file_manager", no_file_manager)
+    song_id = _save(local).json()["id"]
+    response = local.post(f"/api/library/{song_id}/folder")
+    assert response.status_code == 503 and "No such file or directory" in response.json()["detail"]
+
+
+def test_folders_open_only_from_this_computer(store):
+    remote = TestClient(main.app, base_url="http://127.0.0.1:8021", client=("192.168.1.20", 50000))
+    assert remote.post("/api/library/x/folder").status_code == 404

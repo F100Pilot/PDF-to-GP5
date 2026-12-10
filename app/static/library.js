@@ -417,7 +417,20 @@
       await removeSong(song.key).catch(() => setStatus(T("Não foi possível remover a música.")));
       refresh();
     });
-    actions.append(play, remove);
+    actions.append(play);
+    if (folder !== null && song.id) { // a folder on this computer (not songs kept in the browser)
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "secondary";
+      open.textContent = T("Abrir pasta");
+      open.title = T("Abre a subpasta da música (ficheiro Guitar Pro, áudio e capa) no explorador de ficheiros");
+      open.addEventListener("click", () => {
+        request(songPath(song.id, "folder"), { method: "POST" })
+          .catch((error) => setStatus(T("Não foi possível abrir a pasta ({error}).", { error: error.message })));
+      });
+      actions.append(open);
+    }
+    actions.append(remove);
     article.append(coverFigure(song), title, artist, tags, when, coverActions(song), actions);
     item.appendChild(article);
     return item;

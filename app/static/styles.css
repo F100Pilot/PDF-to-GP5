@@ -618,6 +618,7 @@ kbd { font: 500 0.6875rem/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, mon
 .song-actions { display: flex; gap: 10px; margin-top: auto; }
 .song-actions button { margin: 0; flex: 1; min-height: 40px; }
 .song-actions .danger { flex: 0 0 auto; background: transparent; color: var(--muted); border: 1px solid var(--border); }
+.song-actions .secondary { flex: 0 0 auto; background: transparent; color: var(--text); border: 1px solid var(--border); }
 .song-actions .danger.confirm { color: var(--error); border-color: var(--error); }
 
 /* Settings */

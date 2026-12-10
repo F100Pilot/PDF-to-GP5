@@ -6,6 +6,8 @@ Enquanto a versão for `0.x`, a API e as heurísticas de leitura podem mudar ent
 As alterações acumulam-se em `[Unreleased]`; a versão só sobe quando várias são publicadas em conjunto.
 
 ## [Unreleased]
+### Adicionado
+- Biblioteca: botão **Abrir pasta** em cada música, que abre a subpasta dela (ficheiro Guitar Pro, áudio e capa) no explorador de ficheiros — no Explorador do Windows, no Finder ou no do Linux. Só com a aplicação aberta no próprio computador.
 ### Alterado
 - Pista 3D mais leve em músicas longas: só os compassos à vista (da linha das cordas ao fim do nevoeiro) estão na cena; antes o three.js recalculava em cada frame todas as notas da música. Numa música de 400 compassos, o JavaScript por frame passa de 9,7 ms para 1,8 ms.
 - Pista 3D: o palm mute deixa de ser o laço por cima da nota e passa a uma cruz translúcida, da cor da corda, de canto a canto dentro da nota (também na nota que fica na corda e na barra de uma corda solta).

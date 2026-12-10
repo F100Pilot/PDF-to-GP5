@@ -318,6 +318,7 @@ Every song you convert or open is saved in a folder on your computer:
 On the **Library** page:
 
 - **Play** reopens a song without converting it again, with its audio and alignment.
+- **Open folder** opens the song's subfolder in the file manager (only with the app opened on the computer itself).
 - **Remove** deletes only the app's files. Other files you put in the subfolder are kept.
 - **Find cover** looks the album cover up in the public iTunes search; **Choose image** uses an image of your own.
 - **Search by title or artist** filters the list.

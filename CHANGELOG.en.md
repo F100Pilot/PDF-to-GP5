@@ -6,6 +6,8 @@ While the version is `0.x`, the API and the reading heuristics may change betwee
 Changes accumulate under `[Unreleased]`; the version only goes up when several are released together.
 
 ## [Unreleased]
+### Added
+- Library: an **Open folder** button on each song, opening its subfolder (Guitar Pro file, audio and cover) in the file manager — Windows Explorer, Finder or Linux's. Only with the app opened on the computer itself.
 ### Changed
 - Lighter 3D highway on long songs: only the bars in view (from the strike line to the end of the fog) are in the scene; before, three.js recomputed every note of the song on each frame. On a 400-bar song, JavaScript per frame goes from 9.7 ms to 1.8 ms.
 - 3D highway: palm mute is no longer the bow tie above the note but a translucent cross, in the string's colour, from corner to corner inside the note (also on the note resting on the string and on an open string's bar).

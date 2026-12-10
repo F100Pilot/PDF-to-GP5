@@ -127,6 +127,10 @@ class LibraryStore:
         """The song's folder, found among the existing ones (the id is never used as a path)."""
         return next((folder for folder in self._folders() if folder.name == song_id), None)
 
+    def folder(self, song_id: str) -> Path | None:
+        """The song's folder on disk, or None when there is no such song."""
+        return self._folder(song_id)
+
     def _folder_of_key(self, key: str) -> Path | None:
         return next((folder for folder in self._folders() if (self._meta(folder) or {}).get("key") == key), None)
 

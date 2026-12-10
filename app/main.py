@@ -9,7 +9,10 @@ import ipaddress
 import json
 import logging
 import mimetypes
+import os
 import re
+import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
@@ -929,6 +932,36 @@ async def library_put_file(request: Request, song_id: str, kind: LibraryFile) ->
 @app.delete("/api/library/{song_id}/{kind}", status_code=204)
 async def library_delete_file(request: Request, song_id: str, kind: LibraryFile) -> Response:
     return await _library_change(request, song_id, kind, None)
+
+
+def _show_in_file_manager(folder: Path) -> None:
+    """The folder in the computer's file manager (Explorer, Finder, the desktop's); OSError when
+    there is none. The folder is one the library found on disk, never a path from the request."""
+    if sys.platform == "win32":
+        os.startfile(folder)
+    else:
+        opener = "open" if sys.platform == "darwin" else "xdg-open"
+        subprocess.Popen(
+            [opener, str(folder)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True
+        )
+
+
+@app.post("/api/library/{song_id}/folder", status_code=204)
+async def library_open_folder(request: Request, song_id: str) -> Response:
+    """Open the song's subfolder (its Guitar Pro file, audio and cover) on this computer."""
+    folder = await run_in_threadpool(_library(request).folder, song_id)
+    _stored(folder is not None)
+    try:
+        _show_in_file_manager(folder)
+    except OSError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=tr(
+                f"o explorador de ficheiros não abriu: {exc.strerror or exc}",
+                f"the file manager did not open: {exc.strerror or exc}",
+            ),
+        ) from exc
+    return Response(status_code=204)
 
 
 @app.delete("/api/library/{song_id}", status_code=204)

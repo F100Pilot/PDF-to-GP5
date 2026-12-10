@@ -311,6 +311,7 @@ Cada música convertida ou aberta fica guardada numa pasta do computador:
 Na página **Biblioteca**:
 
 - **Tocar** reabre a música sem converter, com o áudio e o acerto.
+- **Abrir pasta** abre a subpasta da música no explorador de ficheiros (só com a aplicação aberta no próprio computador).
 - **Remover** apaga só os ficheiros da aplicação. Outros ficheiros que tenha posto na subpasta ficam.
 - **Procurar capa** procura a capa do álbum na pesquisa pública do iTunes; **Escolher imagem** usa uma imagem sua.
 - **Procurar por título ou artista** filtra a lista.

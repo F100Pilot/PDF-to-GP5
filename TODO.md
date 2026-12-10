@@ -29,5 +29,5 @@ Ideias por fazer. Cada item diz em que projeto se faz: **PDF-to-GP5** (esta apli
 ## Aplicação (PDF-to-GP5)
 
 - [x] **Biblioteca: levar músicas para outro computador** (exportar e importar num ZIP).
-- [ ] **Biblioteca: botão para abrir a pasta da música.**
+- [x] **Biblioteca: botão para abrir a pasta da música.**
 - [ ] **PDFs com linhas de número de cordas diferente** (7 cordas, baixo): hoje essas linhas são ignoradas, com aviso.
