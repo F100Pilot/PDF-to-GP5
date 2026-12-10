@@ -292,7 +292,7 @@ def test_an_export_with_a_damaged_song_is_refused_before_anything_is_stored(stor
 
 
 def test_a_songs_folder_opens_on_this_computer(store, local, monkeypatch):
-    """"Abrir pasta": the song's subfolder in the file manager; the folder comes from the library,
+    """ "Abrir pasta": the song's subfolder in the file manager; the folder comes from the library,
     the id is only matched against it."""
     opened = []
     monkeypatch.setattr(main, "_show_in_file_manager", opened.append)

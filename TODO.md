@@ -5,7 +5,7 @@ Ideias por fazer. Cada item diz em que projeto se faz: **PDF-to-GP5** (esta apli
 ## Conversão PDF → GP5 (PDF-to-GP5)
 
 - [ ] **Nomes dos acordes** (PDF-to-GP5 + RockForge). Os símbolos por cima da tab ("Am", "G/B"…) iriam para o GP5. Os PDFs que tenho aqui (Songsterr) não têm nenhum, portanto faltam PDFs para testar. Do lado do RockForge também há trabalho: hoje descarta os nomes do GP e grava o `chordName` do Rocksmith vazio (`domain/chords.py`); os nomes que mostra são calculados a partir das notas.
-- [ ] **Quintinas e septinas (5 e 7).** Hoje só as tercinas e as sextinas são exatas; as outras ficam com ritmo estimado pelo espaçamento.
+- [x] **Quintinas e septinas (5 e 7).** Lidas como as tercinas e as sextinas, com o número entre parênteses rectos (5 e 7 no tempo de 4). Outras quiálteras (9, 10…) continuam com ritmo estimado.
 - [ ] **Técnicas em falta:** tremolo picking (traços na haste), trilo (tr~~), alavanca (dip/dive) e volume swell. O RockForge já trata o tremolo e o trilo. Preciso de PDFs que as tenham.
 - [ ] **rit. / accel.** como mudanças graduais de andamento.
 - [x] **Ler tabs a partir de um print — fase 2: tab gravada em imagem** (PNG/JPEG/WebP, ou PDF só com imagens). `app/extract/raster_tab.py`: linhas das cordas e barras de compasso por morfologia (OpenCV), números pelo reconhecedor do RapidOCR (ONNX Runtime, no computador), e a página resultante vai para a leitura de tab gravada que já existia. Ritmo pelo espaçamento; aviso no relatório para conferir. Nos 12 PDFs de teste desenhados como imagem: 99,9 % das notas encontradas, 99 % com o traste certo.

@@ -7,6 +7,7 @@ As alterações acumulam-se em `[Unreleased]`; a versão só sobe quando várias
 
 ## [Unreleased]
 ### Adicionado
+- Quintinas e septinas nas tabs de editor (MuseScore): as notas por baixo de um "5" ou "7" com parêntese recto são lidas como quiálteras (5 ou 7 no tempo de 4) e escritas assim no GP5, como já acontecia com as tercinas e as sextinas. Antes, o ritmo desse compasso era estimado pelo espaçamento.
 - Biblioteca: botão **Abrir pasta** em cada música, que abre a subpasta dela (ficheiro Guitar Pro, áudio e capa) no explorador de ficheiros — no Explorador do Windows, no Finder ou no do Linux. Só com a aplicação aberta no próprio computador.
 ### Alterado
 - Pista 3D mais leve em músicas longas: só os compassos à vista (da linha das cordas ao fim do nevoeiro) estão na cena; antes o three.js recalculava em cada frame todas as notas da música. Numa música de 400 compassos, o JavaScript por frame passa de 9,7 ms para 1,8 ms.

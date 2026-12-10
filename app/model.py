@@ -54,17 +54,27 @@ class TabEvent:
     staccato: bool = False
 
 
+# Tuplets, by the number printed on their bracket: that many notes in the time of this many of the
+# same kind (a quintuplet of sixteenths fills a quarter). Guitar Pro writes them the same way.
+TUPLET_TIMES = {3: 2, 5: 4, 6: 4, 7: 4}
+
+
+def tuplet_length(units: int, tuplet: int) -> Fraction | int:
+    """Sounding length in 32nd notes of a note written ``units`` long inside ``tuplet`` (0: none)."""
+    return Fraction(units * TUPLET_TIMES[tuplet], tuplet) if tuplet else units
+
+
 @dataclass(frozen=True)
 class RhythmMark:
     """A printed rhythm symbol: a note stem (with beams/flags/dots) or a rest.
 
     ``units`` is the duration in 32nd notes, or None when the symbol was found
-    but cannot be expressed (e.g. inside a tuplet other than a triplet).
+    but cannot be expressed (e.g. under a tuplet number without a bracket).
     """
 
     x: float
     units: int | None
-    tuplet: bool = False  # under a "3" (or "6") bracket: played in 2/3 of its written length
+    tuplet: int = 0  # under a bracket numbered 3, 5, 6 or 7 (TUPLET_TIMES); 0: none
     is_rest: bool = False
     vibrato: bool = False  # under a vibrato line (matters for stem-only tied notes)
 
@@ -142,7 +152,7 @@ class ScoreBeat:
     # Printed stem without a fret: continues (ties) the notes sounding before it.
     tie_previous: bool = False
     tie_vibrato: bool = False
-    tuplet: bool = False  # triplet: three in the time of two (sounds 2/3 of ``units``)
+    tuplet: int = 0  # the tuplet's number (3: three in the time of two…, see TUPLET_TIMES); 0: none
 
     @property
     def is_rest(self) -> bool:
@@ -150,8 +160,8 @@ class ScoreBeat:
 
     @property
     def duration(self) -> Fraction | int:
-        """Sounding length in 32nd notes (a fraction inside a triplet)."""
-        return Fraction(2 * self.units, 3) if self.tuplet else self.units
+        """Sounding length in 32nd notes (a fraction inside a tuplet)."""
+        return tuplet_length(self.units, self.tuplet)
 
 
 @dataclass
@@ -170,7 +180,7 @@ class ScoreMeasure:
 
     @property
     def units(self) -> int | Fraction:
-        """Length of the bar's contents in 32nd notes (whole unless a triplet is incomplete)."""
+        """Length of the bar's contents in 32nd notes (whole unless a tuplet is incomplete)."""
         total = sum((beat.duration for beat in self.beats), Fraction(0))
         return int(total) if total.denominator == 1 else total
 

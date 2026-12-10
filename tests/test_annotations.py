@@ -166,7 +166,6 @@ def test_lyrics_go_on_the_note_where_printed_and_skip_the_others():
     assert line == (1, "one  two-three  four")
 
 
-
 def test_a_word_going_on_past_the_last_note_is_dropped():
     """The rest of a word ("a-" on the last note) in a bar with no note: dropped, not a crash."""
     from app.model import Score

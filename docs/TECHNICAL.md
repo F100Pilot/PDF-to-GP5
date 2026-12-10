@@ -27,7 +27,7 @@ Title, artist, BPM and time signature are detected automatically when the fields
 
 ### Rhythm
 
-If the engraved tab has rhythm notation (stems, beams, rests — the "tab with stems" from MuseScore/Guitar Pro), the durations are read directly. Bars with triplets, or whose notation does not add up to the time signature, use the estimate below. Without notation, there are two modes:
+If the engraved tab has rhythm notation (stems, beams, rests — the "tab with stems" from MuseScore/Guitar Pro), the durations are read directly. Tuplets with their number in a bracket (3, 5, 6 and 7: triplets, quintuplets, sextuplets and septuplets) stay exact in the GP5. Bars with other tuplets, or whose notation does not add up to the time signature, use the estimate below. Without notation, there are two modes:
 
 - **By spacing** (the default when there are bar lines): the positions of the notes within each bar are quantized to the grid (eighths → sixteenths → thirty-seconds) that fits best. Durations that cannot be represented by a single note value are split with ties.
 - **Fixed duration**: all notes have the same note value and the bars are rebuilt from the time signature.

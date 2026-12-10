@@ -59,7 +59,7 @@ def test_roundtrip_grace_note_and_staccato():
 
 
 def test_roundtrip_triplet():
-    triplet = [ScoreBeat(4, [ScoreNote(3, fret)], tuplet=True) for fret in (9, 11, 9)]
+    triplet = [ScoreBeat(4, [ScoreNote(3, fret)], tuplet=3) for fret in (9, 11, 9)]
     measure = ScoreMeasure([*triplet, ScoreBeat(8, [ScoreNote(3, 7)]), ScoreBeat(16)])
     beats = _roundtrip(_score([measure])).tracks[0].measures[0].voices[0].beats
     assert [(b.duration.value, b.duration.tuplet.enters, b.duration.tuplet.times) for b in beats] == [
@@ -69,6 +69,16 @@ def test_roundtrip_triplet():
         (4, 1, 1),
         (2, 1, 1),
     ]
+
+
+def test_roundtrip_quintuplet_and_septuplet():
+    quintuplet = [ScoreBeat(2, [ScoreNote(2, fret)], tuplet=5) for fret in (5, 7, 8, 7, 5)]
+    septuplet = [ScoreBeat(2, [ScoreNote(1, fret)], tuplet=7) for fret in (3, 5, 7, 8, 7, 5, 3)]
+    measure = ScoreMeasure([*quintuplet, *septuplet, ScoreBeat(16)])
+    assert measure.units == 32
+    beats = _roundtrip(_score([measure])).tracks[0].measures[0].voices[0].beats
+    tuplets = [(b.duration.value, b.duration.tuplet.enters, b.duration.tuplet.times) for b in beats]
+    assert tuplets == [(16, 5, 4)] * 5 + [(16, 7, 4)] * 7 + [(2, 1, 1)]
 
 
 def test_roundtrip_pinch_and_artificial_harmonics():

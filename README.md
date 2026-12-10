@@ -47,7 +47,7 @@ and YouTube video in sync, an A–B loop, a metronome and a library of your song
 
 Some notation is not converted yet, or only in part:
 
-- **Tuplets** (triplets, quintuplets…): detected, but the rhythm of that bar is estimated.
+- **Tuplets** without their number in a bracket, with another number (9, 10…) or in a picture: the rhythm of that bar is estimated. Triplets, quintuplets, sextuplets and septuplets with their number in a bracket (editors' PDFs, such as MuseScore's) are read exactly.
 - Grace notes, only in part: read in editors' PDFs and in pictures when the small number stands apart from the note; in a picture, a grace note printed touching its note comes out as separate notes.
 - Swing feel, pickup bars and key signatures.
 - Accents, staccato, fingering, crescendo/decrescendo hairpins, and pick-stroke marks (⊓ / V).

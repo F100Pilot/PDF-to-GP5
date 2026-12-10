@@ -50,7 +50,29 @@ def test_bracketed_three_makes_a_triplet():
     three = Char("3", 38, 43, STEM_BOTTOM + 3, STEM_BOTTOM + 9)
     arms = [Segment(18, 36, STEM_BOTTOM + 6, STEM_BOTTOM + 6), Segment(45, 62, STEM_BOTTOM + 6, STEM_BOTTOM + 6)]
     marks = _read(segments=[_stem(20), _stem(40), _stem(60), _stem(80), *arms], curves=[_beam(20, 60)], chars=[three])
-    assert [(m.units, m.tuplet) for m in marks] == [(4, True), (4, True), (4, True), (8, False)]
+    assert [(m.units, m.tuplet) for m in marks] == [(4, 3), (4, 3), (4, 3), (8, 0)]
+
+
+def test_bracketed_five_and_seven_make_quintuplets_and_septuplets():
+    """Five sixteenths under a bracketed "5" and seven under a "7": each fills a quarter (5 and 7
+    in the time of 4)."""
+    line = STEM_BOTTOM + 6
+    arms = [
+        Segment(18, 36, line, line),
+        Segment(45, 62, line, line),
+        Segment(128, 156, line, line),
+        Segment(165, 192, line, line),
+    ]
+    five = Char("5", 38, 43, STEM_BOTTOM + 3, STEM_BOTTOM + 9)
+    seven = Char("7", 158, 163, STEM_BOTTOM + 3, STEM_BOTTOM + 9)
+    quintuplet = [_stem(x) for x in (20, 30, 40, 50, 60)]
+    septuplet = [_stem(x) for x in (130, 140, 150, 160, 170, 180, 190)]
+    marks = _read(
+        segments=[*quintuplet, *septuplet, *arms],
+        curves=[_beam(20, 60), _beam(20, 60, level=1), _beam(130, 190), _beam(130, 190, level=1)],
+        chars=[five, seven],
+    )
+    assert [(m.units, m.tuplet) for m in marks] == [(2, 5)] * 5 + [(2, 7)] * 7
 
 
 def test_line_of_only_half_notes_reads_them_as_half_notes():
@@ -88,10 +110,26 @@ def test_notated_bar_uses_printed_durations_and_rests():
 
 def test_triplet_bar_sums_to_the_bar_and_keeps_the_written_lengths():
     events = [TabEvent(x=x, string=3, fret=f) for x, f in ((10, 9), (20, 11), (30, 9), (50, 7), (70, 5))]
-    rhythm = [*(RhythmMark(x, 4, tuplet=True) for x in (10, 20, 30)), RhythmMark(50, 8), RhythmMark(70, 16)]
+    rhythm = [*(RhythmMark(x, 4, tuplet=3) for x in (10, 20, 30)), RhythmMark(50, 8), RhythmMark(70, 16)]
     stats = RhythmStats()
     measures = build_measures([_system(events, rhythm)], RhythmOptions(), [], None, stats)
-    assert [(b.units, b.tuplet) for b in measures[0].beats] == [(4, True)] * 3 + [(8, False), (16, False)]
+    assert [(b.units, b.tuplet) for b in measures[0].beats] == [(4, 3)] * 3 + [(8, 0), (16, 0)]
+    assert measures[0].units == 32 and (stats.notated, stats.estimated) == (1, 0)
+
+
+def test_quintuplet_and_septuplet_bar_is_read_exactly():
+    """A quintuplet and a septuplet of sixteenths (a quarter each) and a half note fill a 4/4 bar:
+    the bar keeps the printed rhythm instead of an estimate."""
+    xs = [10, 14, 18, 22, 26, 34, 38, 42, 46, 50, 54, 58, 70]
+    events = [TabEvent(x=x, string=2, fret=i % 5) for i, x in enumerate(xs)]
+    rhythm = [
+        *(RhythmMark(x, 2, tuplet=5) for x in xs[:5]),
+        *(RhythmMark(x, 2, tuplet=7) for x in xs[5:12]),
+        RhythmMark(70, 16),
+    ]
+    stats = RhythmStats()
+    measures = build_measures([_system(events, rhythm)], RhythmOptions(), [], None, stats)
+    assert [(b.units, b.tuplet) for b in measures[0].beats] == [(2, 5)] * 5 + [(2, 7)] * 7 + [(16, 0)]
     assert measures[0].units == 32 and (stats.notated, stats.estimated) == (1, 0)
 
 

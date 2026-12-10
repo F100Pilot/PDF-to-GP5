@@ -41,7 +41,7 @@ Colunas:
 | Semibreve (sem haste) | ⛔ | ✅ | ✅ | Happen To Me | |
 | Nota pontuada | ⛔ | ✅ | ✅ | Happen To Me (Guitar 2) | Glifo `U+E1E7` ou ponto desenhado |
 | Nota com duplo ponto | ⛔ | ⬜ | ⛔ | — | GP5 só tem ponto simples |
-| Tercinas e outras quiálteras (3:2, 5:4, 6:4…) | ⬜ | 🟡 | ✅ | — | Detetadas, mas o compasso cai para estimativa |
+| Tercinas, quintinas, sextinas e septinas (3:2, 5:4, 6:4, 7:4) | ⬜ | ✅ | ✅ | — | Com o número entre parênteses rectos (MuseScore); sem parêntese, ou outro número (9, 10…), o compasso cai para estimativa |
 | Pausas (semibreve…fusa) | ⛔ | ✅ | ✅ | Happen To Me | Glifos `U+E4E3`–`E4E8` |
 | Pausa pontuada | ⛔ | ✅ | ✅ | — | Implementado sem exemplo real |
 | Compasso vazio (pausa de compasso) | ✅ | ✅ | ✅ | Happen To Me | |

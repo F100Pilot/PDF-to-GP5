@@ -18,7 +18,7 @@ from fractions import Fraction
 from typing import Literal
 
 from .i18n import tr
-from .model import Link, RhythmMark, ScoreBeat, ScoreMeasure, ScoreNote, TabEvent, TabSystem
+from .model import Link, RhythmMark, ScoreBeat, ScoreMeasure, ScoreNote, TabEvent, TabSystem, tuplet_length
 
 # Durations Guitar Pro can express on a single beat (plain or dotted), in 32nds.
 REPRESENTABLE_UNITS = (48, 32, 24, 16, 12, 8, 6, 4, 3, 2, 1)
@@ -141,12 +141,12 @@ def _sequence(items: list[tuple[list[ScoreNote], int]], measure_units: int) -> l
     filled: int | Fraction = 0
     for notes, length, *tuplet in items:
         if tuplet and tuplet[0]:
-            # A triplet note is never split: a notated bar holds whole triplets.
+            # A tuplet note is never split: a notated bar holds whole tuplets.
             if isinstance(notes, _TiePrevious):
-                current.append(ScoreBeat(length, tie_previous=True, tie_vibrato=notes.vibrato, tuplet=True))
+                current.append(ScoreBeat(length, tie_previous=True, tie_vibrato=notes.vibrato, tuplet=tuplet[0]))
             else:
-                current.append(ScoreBeat(length, notes, tuplet=True))
-            filled += Fraction(2 * length, 3)
+                current.append(ScoreBeat(length, notes, tuplet=tuplet[0]))
+            filled += tuplet_length(length, tuplet[0])
             if filled >= measure_units:
                 measures.append(ScoreMeasure(current))
                 current, filled = [], 0
@@ -252,12 +252,12 @@ def _notated_items(
     stems = [m for m in marks if not m.is_rest]
     if any(m.units is None for m in marks):
         return None
-    entries: list[tuple[float, list[ScoreNote], int, bool]] = []
+    entries: list[tuple[float, list[ScoreNote], int, int]] = []
     used: set[int] = set()
     for col in cols:
         index = min(range(len(stems)), key=lambda i: abs(stems[i].x - col.x), default=None)
         if index is None or abs(stems[index].x - col.x) > tolerance:
-            entries.append((col.x, _to_notes(col.events), WHOLE_NOTE_UNITS, False))
+            entries.append((col.x, _to_notes(col.events), WHOLE_NOTE_UNITS, 0))
             continue
         if index in used:
             return None
@@ -270,7 +270,7 @@ def _notated_items(
         if i not in used
     )
     entries.extend((m.x, [], m.units or 0, m.tuplet) for m in marks if m.is_rest)
-    if sum(Fraction(2 * length, 3) if tuplet else length for *_, length, tuplet in entries) != units:
+    if sum(tuplet_length(length, tuplet) for *_, length, tuplet in entries) != units:
         return None
     return [(notes, length, tuplet) for _, notes, length, tuplet in sorted(entries, key=lambda e: e[0])]
 

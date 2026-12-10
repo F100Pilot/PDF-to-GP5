@@ -61,7 +61,7 @@ pratique-as no browser, com:
 
 Há notação que ainda não é convertida, ou é só em parte:
 
-- **Quiálteras** (tercinas, quintinas…): são detetadas, mas o ritmo desse compasso é estimado.
+- **Quiálteras** sem o número entre parênteses rectos, com outro número (9, 10…) ou numa imagem: o ritmo desse compasso é estimado. As tercinas, quintinas, sextinas e septinas com o número entre parênteses rectos (PDFs de editores, como o MuseScore) são lidas exatas.
 - Notas de ornamento (grace notes), só em parte: lidas nos PDFs de editores e nas imagens quando o número pequeno está separado da nota; numa imagem, uma grace note impressa colada à nota sai como notas soltas.
 - Swing, compassos de anacruse e armações de clave.
 - Acentos, staccato, dedilhação, crescendo/decrescendo (forquilhas) e marcas de palhetada (⊓ / V).

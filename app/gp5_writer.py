@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import guitarpro as gp
 
 from .i18n import tr
-from .model import Score, ScoreBeat, ScoreNote
+from .model import TUPLET_TIMES, Score, ScoreBeat, ScoreNote
 
 _UNITS_TO_DURATION = {
     48: (1, True),
@@ -125,7 +125,7 @@ def _make_beat(voice: gp.Voice, beat: ScoreBeat) -> gp.Beat:
     value, dotted = _UNITS_TO_DURATION[beat.units]
     duration = gp.Duration(value=value, isDotted=dotted)
     if beat.tuplet:
-        duration.tuplet = gp.Tuplet(3, 2)
+        duration.tuplet = gp.Tuplet(beat.tuplet, TUPLET_TIMES[beat.tuplet])
     gp_beat = gp.Beat(
         voice,
         duration=duration,

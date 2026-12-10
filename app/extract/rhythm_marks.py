@@ -95,24 +95,24 @@ def _beam_shapes(page: Page, spacing: float) -> list[Segment]:
     ]
 
 
-TRIPLET_DIGITS = ("3", "6")  # 3 in the time of 2, 6 in the time of 4: both 2/3
+TUPLET_DIGITS = ("3", "5", "6", "7")  # bracket numbers read as tuplets (model.TUPLET_TIMES)
 
 
 def _overlaps(char: Char, low: float, high: float) -> bool:
     return char.bottom >= low and char.top <= high
 
 
-def _tuplet_span(page: Page, digit: Char, spacing: float) -> tuple[float, float] | None:
-    """The x span of a triplet / sextuplet bracket: a "3" or "6" between two horizontal strokes
-    (the bracket's arms); None for other numbers or an unbracketed digit."""
-    if digit.text not in TRIPLET_DIGITS:
+def _tuplet_span(page: Page, digit: Char, spacing: float) -> tuple[float, float, int] | None:
+    """A tuplet bracket: a "3", "5", "6" or "7" between two horizontal strokes (the bracket's arms),
+    as (x0, x1, number); None for other numbers or an unbracketed digit."""
+    if digit.text not in TUPLET_DIGITS:
         return None
     arms = [s for s in page.segments if s.is_horizontal and abs((s.top + s.bottom) / 2 - digit.yc) <= 0.6 * spacing]
     left = [s for s in arms if digit.x0 - spacing <= s.x1 <= digit.x0 + 1 and s.x1 - s.x0 <= 8 * spacing]
     right = [s for s in arms if digit.x1 - 1 <= s.x0 <= digit.x1 + spacing and s.x1 - s.x0 <= 8 * spacing]
     if not left or not right:
         return None
-    return min(s.x0 for s in left), max(s.x1 for s in right)
+    return min(s.x0 for s in left), max(s.x1 for s in right), int(digit.text)
 
 
 def _dot_candidates(page: Page, spacing: float) -> tuple[list[Char], list[Segment]]:
@@ -167,8 +167,9 @@ def read_rhythm(page: Page, top: float, bottom: float, x0: float, x1: float, spa
     dots = _dot_candidates(page, spacing)
     zone_low = min(s.top for s in stems)
     zone_high = max(s.bottom for s in stems)
-    # Tuplet numbers sit just beyond the beams. A bracketed "3" / "6" spans a triplet / sextuplet
-    # (2/3 of the written lengths); any other digit there makes durations unreliable.
+    # Tuplet numbers sit just beyond the beams. A bracketed "3", "5", "6" or "7" spans a tuplet (its
+    # notes keep their written lengths, played faster); any other digit there makes durations
+    # unreliable.
     tuplet_digits = [
         c
         for c in page.chars
@@ -183,8 +184,8 @@ def read_rhythm(page: Page, top: float, bottom: float, x0: float, x1: float, spa
     spans = [span for c in tuplet_digits if (span := _tuplet_span(page, c, spacing)) is not None]
     tuplet_xs = [c.xc for c in tuplet_digits if _tuplet_span(page, c, spacing) is None]
 
-    def in_triplet(x: float) -> bool:
-        return any(a - 0.3 * spacing <= x <= b + 0.3 * spacing for a, b in spans)
+    def tuplet_at(x: float) -> int:
+        return next((n for a, b, n in spans if a - 0.3 * spacing <= x <= b + 0.3 * spacing), 0)
 
     marks: list[RhythmMark] = []
     for stem in stems:
@@ -214,7 +215,7 @@ def read_rhythm(page: Page, top: float, bottom: float, x0: float, x1: float, spa
         units = _apply_dot(units, _has_dot(x, stem.top, stem.bottom, dots, spacing))
         if any(abs(t - x) <= 1.5 * spacing for t in tuplet_xs):
             units = None
-        marks.append(RhythmMark(x=x, units=units, tuplet=in_triplet(x)))
+        marks.append(RhythmMark(x=x, units=units, tuplet=tuplet_at(x)))
 
     staff_center = (top + bottom) / 2
     for char in page.chars:
@@ -225,5 +226,5 @@ def read_rhythm(page: Page, top: float, bottom: float, x0: float, x1: float, spa
         rest_ys = glyph_ys(char)
         dotted = _has_dot(char.x1, min(rest_ys) - spacing, max(rest_ys) + spacing, dots, spacing)
         units = _apply_dot(REST_UNITS[char.text], dotted)
-        marks.append(RhythmMark(x=char.xc, units=units, is_rest=True, tuplet=in_triplet(char.xc)))
+        marks.append(RhythmMark(x=char.xc, units=units, is_rest=True, tuplet=tuplet_at(char.xc)))
     return sorted(marks, key=lambda m: m.x)

@@ -1027,7 +1027,7 @@ def test_small_numbers_in_a_picture_are_grace_notes_as_in_the_pdf(width):
 
 
 def test_digits_that_are_not_ascii_are_not_frets():
-    """"²" and "①" pass str.isdigit() but int() refuses them: one such glyph aborted the conversion."""
+    """ "²" and "①" pass str.isdigit() but int() refuses them: one such glyph aborted the conversion."""
     from app.extract.common import split_fret_number
     from app.extract.raster_tab import _clean
 

@@ -7,6 +7,7 @@ Changes accumulate under `[Unreleased]`; the version only goes up when several a
 
 ## [Unreleased]
 ### Added
+- Quintuplets and septuplets in editors' tabs (MuseScore): the notes under a bracketed "5" or "7" are read as tuplets (5 or 7 in the time of 4) and written that way in the GP5, as triplets and sextuplets already were. Before, the rhythm of that bar was estimated from the spacing.
 - Library: an **Open folder** button on each song, opening its subfolder (Guitar Pro file, audio and cover) in the file manager — Windows Explorer, Finder or Linux's. Only with the app opened on the computer itself.
 ### Changed
 - Lighter 3D highway on long songs: only the bars in view (from the strike line to the end of the fog) are in the scene; before, three.js recomputed every note of the song on each frame. On a 400-bar song, JavaScript per frame goes from 9.7 ms to 1.8 ms.
