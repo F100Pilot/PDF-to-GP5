@@ -28,7 +28,7 @@ Título, artista, BPM e compasso são detetados automaticamente quando os campos
 
 ### Ritmo
 
-Se a tab gravada tiver notação rítmica (hastes, barras, pausas — "tab com hastes" do MuseScore/Guitar Pro), as durações são lidas diretamente. As quiálteras com o número entre parênteses rectos (3, 5, 6 e 7: tercinas, quintinas, sextinas e septinas) ficam exatas no GP5. Compassos com outras quiálteras, ou cuja notação não some a métrica, usam a estimativa abaixo. Sem notação, há dois modos:
+Se a tab gravada tiver notação rítmica (hastes, barras, pausas — "tab com hastes" do MuseScore/Guitar Pro), as durações são lidas diretamente. As quiálteras com o número (3, 5, 6 e 7: tercinas, quintinas, sextinas e septinas) entre parênteses rectos, ou por baixo da barra que une tantas notas quantas ele diz, ficam exatas no GP5; nas imagens, o número e o parêntese são encontrados para lá das pontas das hastes e lidos pelo reconhecedor. Compassos com outras quiálteras, ou cuja notação não some a métrica, usam a estimativa abaixo. Sem notação, há dois modos:
 
 - **Pelo espaçamento** (por defeito quando há barras de compasso): as posições das notas dentro de cada compasso são quantizadas para a grelha (colcheias → semicolcheias → fusas) que melhor encaixa. Durações não representáveis numa só figura são divididas com ligaduras.
 - **Duração fixa**: todas as notas têm a mesma figura e os compassos são refeitos a partir da métrica.

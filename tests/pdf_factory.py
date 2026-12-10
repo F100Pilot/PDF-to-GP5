@@ -364,7 +364,8 @@ def rhythm_tab_pdf(measures: list[list[tuple]], strings: int = 6) -> bytes:
     rests, one slot each. Stems start 2/3 of a space under the staff and end 2.54 spaces under
     it; 8ths and 16ths next to each other are beamed (a lone 16th gets a partial beam towards
     the note before it); a dotted note has its dot right of the stem; a half rest is a block
-    sitting on the middle line.
+    sitting on the middle line. A note may end with a tuplet mark: the notes in a row with the
+    same one are a tuplet, its number under the stems ("3"), or in a bracket ("[3").
     """
     buffer = io.BytesIO()
     pdf = canvas.Canvas(buffer, pagesize=A4)
@@ -381,9 +382,12 @@ def rhythm_tab_pdf(measures: list[list[tuple]], strings: int = 6) -> bytes:
         step = width / (len(items) + 1)
         xs = [x0 + m * width + step * (k + 0.5) + 4 for k in range(len(items))]
         group: list[int] = []  # beamed notes in a row
+        tuplet = lambda item: item[3] if len(item) > 3 else ""
         for k, item in enumerate(items + [("end",)]):
             beamed = item[0] in ("8", "8.", "16")
-            if not beamed and len(group) >= 2:
+            # a tuplet's notes are beamed apart from the notes around them
+            apart = bool(group) and tuplet(item) != tuplet(items[group[-1]])
+            if (not beamed or apart) and len(group) >= 2:
                 pdf.rect(xs[group[0]], stem_end, xs[group[-1]] - xs[group[0]], beam, stroke=0, fill=1)
                 for i, j in enumerate(group):
                     if items[j][0] != "16":
@@ -394,14 +398,30 @@ def rhythm_tab_pdf(measures: list[list[tuple]], strings: int = 6) -> bytes:
                         pdf.rect(xs[j], stem_end + 2 * beam, xs[group[i + 1]] - xs[j], beam, stroke=0, fill=1)
                     elif not prev:
                         pdf.rect(xs[j] - 1.2 * spacing, stem_end + 2 * beam, 1.2 * spacing, beam, stroke=0, fill=1)
-            group = group + [k] if beamed else []
+            group = group + [k] if beamed and not apart else [k] if beamed else []
+            mark = tuplet(item)
+            if mark and (k == 0 or tuplet(items[k - 1]) != mark):  # the tuplet's first note
+                last = k
+                while last + 1 < len(items) and tuplet(items[last + 1]) == mark:
+                    last += 1
+                middle_x, y = (xs[k] + xs[last]) / 2, stem_end - 1.25 * spacing
+                pdf.setFont("Helvetica-Oblique", 6.5)
+                pdf.drawCentredString(middle_x, y, mark.lstrip("["))
+                if mark.startswith("["):
+                    arm = y + 2.3
+                    pdf.setLineWidth(0.5)
+                    pdf.line(xs[k], arm, middle_x - 3, arm)
+                    pdf.line(middle_x + 3, arm, xs[last], arm)
+                    pdf.line(xs[k], arm, xs[k], arm + 0.5 * spacing)
+                    pdf.line(xs[last], arm, xs[last], arm + 0.5 * spacing)
+                    pdf.setLineWidth(1)
             if item[0] == "end":
                 break
             if item[0] == "r2":
                 middle = top - (strings // 2 - 1) * spacing
                 pdf.rect(xs[k] - 0.45 * spacing, middle, 0.9 * spacing, 0.42 * spacing, stroke=0, fill=1)
                 continue
-            duration, string, fret = item
+            duration, string, fret = item[:3]
             y = top - (string - 1) * spacing
             pdf.setFillColorRGB(1, 1, 1)
             half = pdf.stringWidth(str(fret), "Helvetica", 7) / 2 + 0.6

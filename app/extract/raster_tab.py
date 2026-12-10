@@ -24,6 +24,7 @@ from pathlib import Path
 from ..i18n import tr
 from .common import is_digit
 from .pdf_reader import Char, Page, PdfReadError, Segment
+from .rhythm_marks import TUPLET_DIGITS
 
 # Staff spacing (pixels) the line and digit thresholds below were tuned at; a picture is
 # rescaled to it before reading. Coordinates handed on are scaled so the spacing is 7 units,
@@ -739,6 +740,8 @@ def _rhythm(dark, groups, spacing: float, k: float) -> tuple[list[Segment], list
     flags: list[Char] = []
     tops = sorted(round(group[0][0]) for group in groups)
     bottoms = sorted(round(group[-1][0]) for group in groups)
+    numbers: list[Char] = []  # tuplet numbers, with their brackets' arms
+    arms: list[Segment] = []
     for group in groups:
         top, bottom = round(group[0][0]), round(group[-1][0])
         x0, x1 = min(line[3] for line in group), max(line[4] for line in group) + 1
@@ -780,6 +783,10 @@ def _rhythm(dark, groups, spacing: float, k: float) -> tuple[list[Segment], list
             ]
             if not found:
                 continue
+            limit = below_end - round(spacing) if below else above_start + round(spacing)
+            found_numbers, found_arms = _tuplet_numbers(ink, found, x0, x1, y0, below, limit, spacing, k)
+            numbers += found_numbers
+            arms += found_arms
             rest = zone.copy()
             for column, a, b in found:
                 rest[a:b, max(0, column - 2) : column + 3] = 0
@@ -834,7 +841,53 @@ def _rhythm(dark, groups, spacing: float, k: float) -> tuple[list[Segment], list
                 # staves close together: the zone under one and the zone over the next overlap
                 if not any(abs(o.x0 - stem.x0) <= k and o.top < stem.bottom and stem.top < o.bottom for o in stems):
                     stems.append(stem)
-    return stems, shapes, flags
+    return stems + arms, shapes, flags + numbers
+
+
+def _tuplet_numbers(ink, found, x0: int, x1: int, y0: int, below: bool, limit: int, spacing: float, k: float):
+    """Tuplet numbers just beyond the far ends of the stems ``found`` (in zone pixels from
+    ``y0``), as the digits a PDF has, and the arms of their brackets as horizontal lines: the
+    reader of printed rhythm decides which notes each one makes a tuplet. Only up to ``limit``
+    (short of the next staff)."""
+    cv2, np = _cv()
+    if below:
+        end = y0 + max(b for _, _, b in found)
+        a, b = end + 1, min(limit, end + round(2 * spacing))
+    else:
+        end = y0 + min(a for _, a, _ in found)
+        a, b = max(limit, end - round(2 * spacing)), end - 1
+    if b - a < spacing / 2:
+        return [], []
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(ink[a:b, x0:x1], connectivity=8)
+    candidates = []  # (x, y, w, h, label): digit-sized shapes
+    lines = []  # (x0, x1, y): the arm of a bracket (its hook, if any, is part of it)
+    for index, (bx, by, bw, bh, _) in enumerate(stats[1:count], start=1):
+        if 0.4 * spacing <= bh <= 1.3 * spacing and 0.2 * spacing <= bw <= spacing:
+            candidates.append((bx, by, bw, bh, index))
+        elif bw >= 0.8 * spacing and bh <= 0.8 * spacing:
+            rows = (labels[by : by + bh, bx : bx + bw] == index).mean(axis=1)
+            row = int(rows.argmax())
+            if rows[row] >= 0.7:
+                lines.append((bx, bx + bw, by + row))
+    if not candidates:
+        return [], []
+    pad = round(spacing * 0.3)
+    crops = [
+        _digit_crop(labels[by : by + bh, bx : bx + bw] == index, pad, cv2, np) for bx, by, bw, bh, index in candidates
+    ]
+    numbers: list[Char] = []
+    arms: list[Segment] = []
+    for (bx, by, bw, bh, _), text in zip(candidates, _recognize(crops, "0123456789"), strict=True):
+        if text not in TUPLET_DIGITS:
+            continue
+        numbers.append(Char(text, (x0 + bx) * k, (x0 + bx + bw) * k, (a + by) * k, (a + by + bh) * k))
+        for lx0, lx1, ly in lines:
+            left = bx - 8 * spacing <= lx1 <= bx + 2
+            right = bx + bw - 2 <= lx0 <= bx + bw + 8 * spacing
+            arm = Segment((x0 + lx0) * k, (x0 + lx1) * k, (a + ly) * k, (a + ly) * k)
+            if (left or right) and abs(ly - (by + bh / 2)) <= 0.6 * spacing and arm not in arms:
+                arms.append(arm)
+    return numbers, arms
 
 
 # Rests drawn on a tab staff, by their size in staff spaces (width, height), as MuseScore draws

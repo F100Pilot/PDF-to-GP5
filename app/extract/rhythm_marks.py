@@ -115,6 +115,21 @@ def _tuplet_span(page: Page, digit: Char, spacing: float) -> tuple[float, float,
     return min(s.x0 for s in left), max(s.x1 for s in right), int(digit.text)
 
 
+def _whole_beam(beam: Segment, beams: list[Segment], spacing: float) -> tuple[float, float]:
+    """The x span of ``beam`` with the pieces of the same beam it touches (a picture's beam can
+    come in pieces, cut at the stems)."""
+    middle = (beam.top + beam.bottom) / 2
+    level = [b for b in beams if abs((b.top + b.bottom) / 2 - middle) <= 0.2 * spacing]
+    left, right = beam.x0, beam.x1
+    grown = True
+    while grown:
+        grown = False
+        for b in level:
+            if b.x0 <= right + 2 and b.x1 >= left - 2 and (b.x0 < left or b.x1 > right):
+                left, right, grown = min(left, b.x0), max(right, b.x1), True
+    return left, right
+
+
 def _dot_candidates(page: Page, spacing: float) -> tuple[list[Char], list[Segment]]:
     """Dot glyphs and small filled shapes, filtered once per staff (not once per stem)."""
     glyphs = [c for c in page.chars if c.text == AUGMENTATION_DOT]
@@ -167,9 +182,9 @@ def read_rhythm(page: Page, top: float, bottom: float, x0: float, x1: float, spa
     dots = _dot_candidates(page, spacing)
     zone_low = min(s.top for s in stems)
     zone_high = max(s.bottom for s in stems)
-    # Tuplet numbers sit just beyond the beams. A bracketed "3", "5", "6" or "7" spans a tuplet (its
-    # notes keep their written lengths, played faster); any other digit there makes durations
-    # unreliable.
+    # Tuplet numbers sit just beyond the beams. A "3", "5", "6" or "7" in a bracket, or under the
+    # beam of its notes, spans a tuplet (its notes keep their written lengths, played faster); any
+    # other digit there makes durations unreliable.
     tuplet_digits = [
         c
         for c in page.chars
@@ -182,7 +197,28 @@ def read_rhythm(page: Page, top: float, bottom: float, x0: float, x1: float, spa
         )
     ]
     spans = [span for c in tuplet_digits if (span := _tuplet_span(page, c, spacing)) is not None]
-    tuplet_xs = [c.xc for c in tuplet_digits if _tuplet_span(page, c, spacing) is None]
+    unbracketed = [c for c in tuplet_digits if _tuplet_span(page, c, spacing) is None]
+    # A tuplet whose notes are beamed together often has its number without a bracket (MuseScore
+    # leaves it out): the tuplet is the stems joined by the longest beam over the number, when
+    # there are as many as the number says (else the number says too little: unreliable).
+    end = zone_high if below else zone_low
+    for digit in [c for c in unbracketed if c.text in TUPLET_DIGITS]:
+        over = [
+            b
+            for b in beams
+            if b.x0 - 0.3 * spacing <= digit.xc <= b.x1 + 0.3 * spacing
+            and abs((b.top + b.bottom) / 2 - end) <= 1.2 * spacing
+            and b.x1 - b.x0 >= spacing
+        ]
+        if not over:
+            continue
+        beam = max(over, key=lambda b: b.x1 - b.x0)
+        left, right = _whole_beam(beam, beams, spacing)
+        joined = [s for s in stems if left - 2 <= (s.x0 + s.x1) / 2 <= right + 2]
+        if len(joined) == int(digit.text):
+            spans.append((left, right, int(digit.text)))
+            unbracketed.remove(digit)
+    tuplet_xs = [c.xc for c in unbracketed]
 
     def tuplet_at(x: float) -> int:
         return next((n for a, b, n in spans if a - 0.3 * spacing <= x <= b + 0.3 * spacing), 0)

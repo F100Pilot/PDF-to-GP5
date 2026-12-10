@@ -276,3 +276,11 @@ def test_the_warning_names_the_passes_and_the_voltas():
     assert report["warnings"][0].endswith(
         "Com as repetições: compasso 2 (toca 2 vezes); compasso 3 (volta 1); compasso 4 (volta 2)."
     )
+
+
+def test_a_number_under_the_beam_of_as_many_notes_is_their_tuplet():
+    """MuseScore prints a beamed tuplet's number without a bracket: a "3" under three beamed
+    eighths makes them a triplet; the quarter after them is not part of it."""
+    three = Char("3", 38, 43, STEM_BOTTOM + 3, STEM_BOTTOM + 9)
+    marks = _read(segments=[_stem(20), _stem(40), _stem(60), _stem(80)], curves=[_beam(20, 60)], chars=[three])
+    assert [(m.units, m.tuplet) for m in marks] == [(4, 3), (4, 3), (4, 3), (8, 0)]

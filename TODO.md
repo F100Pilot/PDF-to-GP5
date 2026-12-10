@@ -12,7 +12,7 @@ Ideias por fazer. Cada item diz em que projeto se faz: **PDF-to-GP5** (esta apli
 - [ ] **Fase 1: tab em texto numa imagem** (`e|--0--3h5--|`): não tem linhas das cordas desenhadas, por isso a fase 2 não a encontra. Precisa da deteção de texto do RapidOCR (posição de cada carácter) e da leitura de tab em texto atual.
 - [x] **Ritmo desenhado numa imagem**: hastes, barras, meias-barras, bandeiras, pontos e pausas na pauta, entregues ao leitor de ritmo dos PDFs vetoriais (96,5 % dos compassos iguais ao PDF nos 13 de teste; 100 % na Jet Lag).
 - [x] **Fase 3: técnicas desenhadas numa imagem**: bends (com release e pre-bend), slides, ligaduras, arcos de legato e vibrato.
-- [ ] **Quiálteras numa imagem** (o "3" por baixo das barras): hoje o compasso fica com ritmo estimado.
+- [x] **Quiálteras numa imagem** (o "3" por baixo das barras, ou num parêntese recto): lidas como nos PDFs, para 3, 5, 6 e 7.
 - [ ] **Nomes das secções numa imagem** (Intro, Verse, Chorus… a negrito por cima da pauta).
 - [ ] **Vários prints na mesma track**: hoje uma imagem é uma track; vários prints da mesma parte têm de ir num PDF.
 - [x] **Título, artista e BPM de uma imagem**: lidos do texto por cima da primeira pauta (deteção + reconhecimento de texto do RapidOCR), com a afinação.

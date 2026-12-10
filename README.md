@@ -40,14 +40,14 @@ and YouTube video in sync, an A–B loop, a metronome and a library of your song
 - **Quality matters.** Use the whole page, at least 1000 px wide, without the browser's bars around it. Small, blurred or heavily compressed (JPEG) pictures give wrong numbers, extra notes or missing bars.
 - **Numbers can be misread** (a bold 0 read as 6 or 9, for example). The report warns you to check them, and **Correct notes** fixes them on the tab.
 - **Rhythm** is read from the drawn stems, beams and rests when they are clear; otherwise it is estimated from the spacing of the notes, bar by bar.
-- **Not read in pictures yet:** tuplets, section names (Intro, Verse…), and tabs written as plain text (`e|--0--3--|`) inside a picture.
+- **Not read in pictures yet:** section names (Intro, Verse…), and tabs written as plain text (`e|--0--3--|`) inside a picture.
 - **One picture is one track.** To combine several screenshots of the same part, put them in one PDF.
 
 ## Not supported yet
 
 Some notation is not converted yet, or only in part:
 
-- **Tuplets** without their number in a bracket, with another number (9, 10…) or in a picture: the rhythm of that bar is estimated. Triplets, quintuplets, sextuplets and septuplets with their number in a bracket (editors' PDFs, such as MuseScore's) are read exactly.
+- **Tuplets** with another number (9, 10…), or with no bracket and no beam joining as many notes as the number says: the rhythm of that bar is estimated. Triplets, quintuplets, sextuplets and septuplets with their number in a bracket, or under their notes' beam (as MuseScore prints them), are read exactly, in editors' PDFs and in pictures.
 - Grace notes, only in part: read in editors' PDFs and in pictures when the small number stands apart from the note; in a picture, a grace note printed touching its note comes out as separate notes.
 - Swing feel, pickup bars and key signatures.
 - Accents, staccato, fingering, crescendo/decrescendo hairpins, and pick-stroke marks (⊓ / V).

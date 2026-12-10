@@ -286,6 +286,33 @@ def test_rhythm_drawn_under_the_tab_is_read_from_the_picture(width):
     assert result.report["tracks"][0]["rhythm_from_notation"] == 3
 
 
+TUPLETS = [
+    [("8", 1, 0, "3"), ("8", 1, 2, "3"), ("8", 1, 3, "3"), ("4", 2, 0), ("4", 2, 2), ("4", 2, 3)],
+    [("4", 3, 0, "[3"), ("4", 3, 2, "[3"), ("4", 3, 4, "[3"), ("4", 4, 0), ("4", 4, 2)],
+    [*(("16", 1, f, "5") for f in (0, 1, 2, 3, 5)), ("4", 2, 0), ("4", 2, 2), ("4", 2, 3)],
+]
+
+
+@pytest.mark.parametrize(("width", "image_format"), [(None, None), (1300, "PNG"), (2000, "PNG"), (1300, "JPEG")])
+def test_tuplets_in_the_drawn_rhythm_are_read(width, image_format):
+    """A triplet of beamed eighths with its "3" under the beam (no bracket, as MuseScore prints
+    it), a triplet of quarters in a bracket and a quintuplet of 16ths: exact, in the PDF and in
+    a picture of it."""
+    import guitarpro as gp
+
+    pdf = rhythm_tab_pdf(TUPLETS)
+    data = pdf if width is None else tab_png(pdf, width=width, image_format=image_format)
+    result = convert(data, ConversionOptions())
+    song = gp.parse(io.BytesIO(result.gp5))
+    beats = [[(b.duration.value, b.duration.tuplet.enters) for b in m.voices[0].beats] for m in song.tracks[0].measures]
+    assert beats == [
+        [(8, 3)] * 3 + [(4, 1)] * 3,
+        [(4, 3)] * 3 + [(4, 1)] * 2,
+        [(16, 5)] * 5 + [(4, 1)] * 3,
+    ]
+    assert result.report["tracks"][0]["rhythm_from_notation"] == 3
+
+
 def test_page_with_text_as_outlines_is_read_by_ocr(monkeypatch):
     # "Microsoft Print to PDF" of a web page (Songsterr) draws the numbers and words as outlines:
     # staff lines found, but no text. Such a page is read as a picture.

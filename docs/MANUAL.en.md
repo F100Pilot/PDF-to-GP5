@@ -160,7 +160,7 @@ Open **Settings** in the menu on the left.
 
 - For the best results, use the whole page, at least 1000 px wide.
 - The OCR reads frets, string lines, bar lines, the drawn rhythm and the tuning letters.
-- It also reads the drawn techniques: bends (with release and pre-bend), slides, ties, vibrato, H/P, P.M., let ring and harmonics. Tuplets and section names are not read yet.
+- It also reads the drawn techniques: bends (with release and pre-bend), slides, ties, vibrato, H/P, P.M., let ring and harmonics, and tuplets. Section names are not read yet.
 - One picture is one track. To combine several screenshots of the same part, put them in one PDF.
 - Always check the notes: the report warns you when something is uncertain.
 
@@ -169,7 +169,7 @@ Open **Settings** in the menu on the left.
 - **Quality matters**: small, blurred or heavily compressed (JPEG) pictures give wrong numbers, extra notes or missing bars. Prefer PNG and crop out the browser's bars.
 - **Misread numbers**: a bold 0 can come out as 6 or 9, a "(1)" as "11". Correct them on the score with **Correct notes** ([section 6](#correct-notes)).
 - **Rhythm**: it is read from the stems, beams and rests when they are clear; otherwise it is estimated from the spacing of the notes, bar by bar.
-- **Not read in pictures yet**: tuplets, section names, and tabs written as plain text (`e|--0--3--|`) inside a picture.
+- **Not read in pictures yet**: section names, and tabs written as plain text (`e|--0--3--|`) inside a picture.
 
 ### Open a Guitar Pro file
 
@@ -374,14 +374,14 @@ Converting the same song again replaces its Guitar Pro file and keeps the audio 
 ## 14. Limitations
 
 - Text tabs set in a proportional (not monospaced) font have misaligned columns.
-- Pictures: tuplets and section names are not read, and the techniques that are read should be checked. Text tabs inside a picture are not read either.
+- Pictures: section names are not read, and the techniques that are read should be checked. Text tabs inside a picture are not read either.
 - Rhythm estimated from spacing is an approximation: check it in the notation.
 - One track per PDF, 7 tracks at most.
 - **Correct notes** changes the fret and the length, or deletes the note; it does not change the string or add notes, and only makes triplets (no other tuplets).
 
 **Not supported yet** (in any kind of file, or only in part):
 
-- Tuplets without their number in a bracket, with another number (9, 10…) or in a picture: the rhythm of that bar is estimated. Triplets, quintuplets, sextuplets and septuplets with their number in a bracket (editors' PDFs, such as MuseScore's) are read exactly.
+- Tuplets with another number (9, 10…), or with no bracket and no beam joining as many notes as the number says: the rhythm of that bar is estimated. Triplets, quintuplets, sextuplets and septuplets with their number in a bracket, or under their notes' beam (as MuseScore prints them), are read exactly, in editors' PDFs and in pictures.
 - Grace notes, only in part: read in editors' PDFs and in pictures when the small number stands apart from the note; in a picture, a grace note printed touching its note comes out as separate notes.
 - Swing feel, pickup bars and key signatures.
 - Accents, staccato, fingering, crescendo/decrescendo hairpins, and pick-stroke marks (⊓ / V).

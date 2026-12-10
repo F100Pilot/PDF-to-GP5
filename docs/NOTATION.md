@@ -41,7 +41,7 @@ Columns:
 | Whole note (no stem) | ⛔ | ✅ | ✅ | Happen To Me | |
 | Dotted note | ⛔ | ✅ | ✅ | Happen To Me (Guitar 2) | Glyph `U+E1E7` or a drawn dot |
 | Double-dotted note | ⛔ | ⬜ | ⛔ | — | GP5 only has a single dot |
-| Triplets and other tuplets (3:2, 5:4, 6:4…) | ⬜ | 🟡 | ✅ | — | Detected, but the bar falls back to an estimate |
+| Triplets, quintuplets, sextuplets and septuplets (3:2, 5:4, 6:4, 7:4) | ⬜ | ✅ | ✅ | — | With the number in a bracket, or under the beam joining as many notes as it says (MuseScore); in pictures too. Another number (9, 10…), or neither, and the bar falls back to an estimate |
 | Rests (whole…thirty-second) | ⛔ | ✅ | ✅ | Happen To Me | Glyphs `U+E4E3`–`E4E8` |
 | Dotted rest | ⛔ | ✅ | ✅ | — | Implemented without a real example |
 | Empty bar (bar rest) | ✅ | ✅ | ✅ | Happen To Me | |
