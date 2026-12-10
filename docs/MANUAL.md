@@ -381,7 +381,7 @@ Converter a mesma música outra vez substitui o ficheiro Guitar Pro e mantém o 
 - Trilos, tremolo picking, alavanca (dips e dives), vibrato largo, volume swell e bend + release + bend.
 - Slap/pop, rasgueado e harmónicos em PDFs exportados por editores (nas tabs em texto, `<12>` funciona).
 - Mudanças graduais de tempo (rit. / accel.) nas tabs em texto e nas imagens: só são lidas nos PDFs de editores.
-- Capo, nomes e diagramas de acordes, uma segunda voz na mesma pauta e bateria.
+- Capo, nomes de acordes nas tabs em texto e nas imagens (nos PDFs de editores são lidos), uma segunda voz na mesma pauta e bateria.
 
 A lista completa, técnica a técnica, está em [`NOTACAO.md`](NOTACAO.md).
 

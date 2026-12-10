@@ -4,7 +4,7 @@ Ideias por fazer. Cada item diz em que projeto se faz: **PDF-to-GP5** (esta apli
 
 ## Conversão PDF → GP5 (PDF-to-GP5)
 
-- [ ] **Nomes dos acordes** (PDF-to-GP5 + RockForge). Os símbolos por cima da tab ("Am", "G/B"…) iriam para o GP5. Os PDFs que tenho aqui (Songsterr) não têm nenhum, portanto faltam PDFs para testar. Do lado do RockForge também há trabalho: hoje descarta os nomes do GP e grava o `chordName` do Rocksmith vazio (`domain/chords.py`); os nomes que mostra são calculados a partir das notas.
+- [x] **Nomes dos acordes** (PDF-to-GP5 + RockForge). Os símbolos por cima da tab ("Am", "G/B"…) vão para o GP5, nos PDFs de editores, com o diagrama do que se toca (falta nas tabs em texto e nas imagens). Os PDFs que tenho aqui (Songsterr) não têm nenhum, portanto faltam PDFs para testar. Do lado do RockForge também há trabalho: hoje descarta os nomes do GP e grava o `chordName` do Rocksmith vazio (`domain/chords.py`); os nomes que mostra são calculados a partir das notas.
 - [x] **Quintinas e septinas (5 e 7).** Lidas como as tercinas e as sextinas, com o número entre parênteses rectos (5 e 7 no tempo de 4). Outras quiálteras (9, 10…) continuam com ritmo estimado.
 - [ ] **Técnicas em falta:** tremolo picking (traços na haste), trilo (tr~~), alavanca (dip/dive) e volume swell. O RockForge já trata o tremolo e o trilo. Preciso de PDFs que as tenham.
 - [x] **rit. / accel.** como mudanças graduais de andamento: nos PDFs de editores, uma mudança por tempo até ao andamento escrito a seguir (ou 75 % / 133 %); "a tempo" volta atrás. Falta nas tabs em texto e nas imagens.

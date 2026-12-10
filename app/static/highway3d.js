@@ -932,6 +932,7 @@
   function collectNotes(track) {
     const notes = [];
     const chords = [];
+    let printed = null; // { name, pitches }: the chord symbol of the file in force
     for (const bar of track.staves[0].bars) {
       for (const voice of bar.voices) {
         for (const beat of voice.beats) {
@@ -971,12 +972,17 @@
           }
           const fretted = struck.filter((note) => !note.isDead && note.fret > 0);
           if (struck.length > 1 && fretted.length) {
+            // The chord symbol printed in the file, kept while the same notes are played again;
+            // else a name worked out from the notes.
+            const pitches = struck.filter((note) => !note.isDead).map((note) => note.realValue).sort((a, b) => a - b).join();
+            if (beat.chord && beat.chord.name) printed = { name: beat.chord.name, pitches };
+            else if (printed && printed.pitches !== pitches) printed = null;
             chords.push({
               tick,
               low: Math.min(...fretted.map((note) => note.fret)),
               high: Math.max(...fretted.map((note) => note.fret)),
               brush: beat.brushType === BRUSH.down ? "↓" : beat.brushType === BRUSH.up ? "↑" : "",
-              name: chordName(struck.filter((note) => !note.isDead).map((note) => note.realValue)),
+              name: printed ? printed.name : chordName(struck.filter((note) => !note.isDead).map((note) => note.realValue)),
             });
           }
         }

@@ -121,6 +121,32 @@ def _make_note(beat: gp.Beat, note: ScoreNote) -> gp.Note:
     return gp.Note(beat, value=note.fret, string=note.string, type=note_type, effect=effect, velocity=velocity)
 
 
+def _chords(score: Score, string_count: int) -> dict[int, gp.Chord]:
+    """The chord symbols printed over the beats (by id of the beat), each with a diagram of what
+    is played while it holds: on each string, the first fret played there until the next symbol or
+    the end of the bar (an arpeggio fills in the whole shape)."""
+    chords: dict[int, gp.Chord] = {}
+    for measure in score.measures:
+        frets: list[int] | None = None  # the diagram being filled in
+        for beat in measure.beats:
+            name = next((n.chord for n in beat.notes if n.chord), None)
+            if name:
+                frets = [-1] * string_count
+                chords[id(beat)] = gp.Chord(
+                    string_count, name=sanitize_text(name, 21), sharp="#" in name, add=False, strings=frets
+                )
+            if frets is None:
+                continue
+            for note in beat.notes:
+                if not note.dead and not note.tie and 1 <= note.string <= string_count and frets[note.string - 1] < 0:
+                    frets[note.string - 1] = note.fret
+    for chord in chords.values():
+        fretted = [fret for fret in chord.strings if fret > 0]
+        # From the nut when the shape fits in the first frets, else from its lowest fret.
+        chord.firstFret = min(fretted) if fretted and max(fretted) > 4 else 1
+    return chords
+
+
 def _set_tempo(beat: gp.Beat | None, bpm: int | None) -> None:
     if beat is not None and bpm and MIN_TEMPO <= bpm <= MAX_TEMPO:
         beat.effect.mixTableChange = gp.MixTableChange(tempo=gp.MixTableItem(value=bpm), hideTempo=False)
@@ -202,10 +228,14 @@ def _build_track(song: gp.Song, number: int, score: Score) -> gp.Track:
     max_fret = max((n.fret for m in score.measures for b in m.beats for n in b.notes), default=0)
     track.fretCount = max(24, max_fret)
     track.measures = []
+    chords = _chords(score, len(track.strings))
     for header, measure in zip(song.measureHeaders, score.measures, strict=True):
         gp_measure = gp.Measure(track, header)
         voice = gp_measure.voices[0]
         voice.beats.extend(_make_beat(voice, b) for b in measure.beats)
+        for gp_beat, beat in zip(voice.beats, measure.beats, strict=True):
+            if id(beat) in chords:
+                gp_beat.effect.chord = chords[id(beat)]
         if number == 1:
             # Tempo changes are stored once, in the first track: on the first beat of the bar, and
             # a rit. / accel.'s steps on the beat starting where each falls (or the next one).

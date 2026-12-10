@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
 from ..model import Link, TabEvent, TabSystem
 from .annotations import dynamics, hairpins, lyrics, section_labels
 from .bar_signs import (
+    chord_symbols,
     gradual_tempo_marks,
     navigation_marks,
     repeat_counts,
@@ -429,6 +430,18 @@ def _apply_strums(arrows: list[tuple[float, str]], events: list[TabEvent], spaci
                     event.stroke = stroke
 
 
+def _apply_chord_symbols(symbols: list[tuple[float, str]], events: list[TabEvent], spacing: float) -> None:
+    """A chord symbol names the notes printed under its start (editors line its left edge up with
+    the beat): the nearest column from just before it to a few staff spaces after."""
+    for x, name in symbols:
+        under = [e for e in events if -spacing <= e.x - x <= 3 * spacing]
+        if under:
+            nearest = min((e.x for e in under), key=lambda ex: abs(ex - x))
+            for event in under:
+                if abs(event.x - nearest) <= 0.5 * spacing:
+                    event.chord = name
+
+
 def _note_beside(
     events: list[TabEvent], staff: list[_StaffLine], spacing: float, x: float, y: float, *, left: bool
 ) -> TabEvent | None:
@@ -730,6 +743,7 @@ def extract_engraved_systems(page: Page) -> list[TabSystem]:
         events, grace_columns = _attach_grace_notes(events, spacing)
         arrows = _strum_arrows(page, staff, spacing)
         _apply_strums(arrows, events, spacing)
+        _apply_chord_symbols(chord_symbols(page, top, x0, x1, spacing), events, spacing)
         bar_xs = [
             (v.x0 + v.x1) / 2
             for v in verticals

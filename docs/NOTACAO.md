@@ -147,7 +147,7 @@ Colunas:
 | Guitarra 4–7 cordas / baixo 4–5 cordas | ✅ | ✅ | ✅ | Happen To Me | |
 | 8 cordas ou mais | ⛔ | ⛔ | ⛔ | — | GP5 guarda no máximo 7 cordas (dá erro claro) |
 | Letra da música | ⬜ | ✅ | ✅ | Happen To Me | Track "Letra (voz)" silenciada com uma nota por sílaba, no sítio onde está impressa: letra completa no GP5 (o GP5 só tem uma track de letra). Com 7 tracks, vai para a track que toca em mais compassos com letra (aviso dos compassos sem ela). A pista 3D mostra a letra completa |
-| Nomes de acordes / diagramas | ⬜ | ⬜ | ✅ | — | |
+| Nomes de acordes / diagramas | ⬜ | ✅ | ✅ | — | "Am", "G/B", "C#m7b5"… por cima da tab, no tempo da nota debaixo; o diagrama é o que se toca até ao nome seguinte (no máximo até ao fim do compasso) |
 | Texto livre sobre notas | ⬜ | ⬜ | ✅ | — | |
 | Segunda voz | ⬜ | ⬜ | ✅ | — | Hoje: uma voz por track |
 | Bateria / percussão | ⬜ | ⬜ | ✅ | — | Fora de âmbito por agora |

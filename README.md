@@ -54,7 +54,7 @@ Some notation is not converted yet, or only in part:
 - Trills, tremolo picking, whammy bar (dips and dives), wide vibrato, volume swells, and bend + release + bend.
 - Slap/pop, rasgueado, and harmonics in PDFs exported by editors (in text tabs, `<12>` works).
 - Gradual tempo changes (rit. / accel.) in text tabs and pictures: they are only read in editors' PDFs.
-- Capo, chord names and diagrams, a second voice in the same staff, and drums.
+- Capo, chord names in text tabs and pictures (in editors' PDFs they are read), a second voice in the same staff, and drums.
 
 The full list, technique by technique, is in [NOTATION.md](docs/NOTATION.md). If your tab uses something missing, open an [issue](https://github.com/F100Pilot/PDF-to-GP5/issues) describing the bar and what it should be.
 

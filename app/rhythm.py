@@ -111,6 +111,7 @@ def _to_notes(events: list[TabEvent]) -> list[ScoreNote]:
             grace_fret=e.grace_fret,
             grace_hammer=e.grace_hammer,
             staccato=e.staccato,
+            chord=e.chord,
         )
         for e in sorted(events, key=lambda e: e.string)
     ]

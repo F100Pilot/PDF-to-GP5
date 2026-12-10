@@ -52,6 +52,7 @@ class TabEvent:
     grace_fret: int | None = None  # the grace note played just before this note
     grace_hammer: bool = False  # the grace note is hammered on / pulled off into this note
     staccato: bool = False
+    chord: str | None = None  # chord symbol printed over this note's column ("Am", "G/B")
 
 
 # Tuplets, by the number printed on their bracket: that many notes in the time of this many of the
@@ -145,6 +146,7 @@ class ScoreNote:
     velocity: int | None = None
     parenthesized: bool = False  # unresolved: becomes tie or ghost
     tie_arc: bool | None = None  # see TabEvent.tie_arc
+    chord: str | None = None  # chord symbol over the beat (see TabEvent.chord)
     link: Link | None = None  # unresolved link to previous note
 
 

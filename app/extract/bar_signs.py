@@ -293,6 +293,33 @@ _GRADUAL_TEMPOS = (
 )
 
 
+# A chord symbol ("Am", "F#m7b5", "Gsus4", "Bb/D", "C(add9)"): a root, its quality and extensions,
+# and a bass note after "/".
+_ROOT = r"[A-G](?:#|b)?"
+_CHORD_SYMBOL = re.compile(
+    rf"^{_ROOT}(?:maj|min|dim|aug|sus|add|m|M|°|ø|\+|-)?"
+    r"(?:\d{1,2}|maj\d{0,2}|sus[24]?|add\d{1,2}|[#b+-]\d{1,2}|alt|\((?:[#b+-]?(?:add)?\d{1,2},?)+\))*"
+    rf"(?:/{_ROOT})?$"
+)
+
+
+def chord_symbols(page: Page, top: float, x0: float, x1: float, spacing: float) -> list[tuple[float, str]]:
+    """Chord symbols above the staff ("Am", "G/B", "C#m7b5") as (x where printed, name). Each word
+    of a phrase is tried alone ("Am G" is two chords); a lone bold letter is a rehearsal mark."""
+    found: list[tuple[float, str]] = []
+    for run in _runs_above(page, top, x0, x1, spacing, 8):
+        word: list[Char] = []
+        for char in [*run, None]:
+            if char is not None and (not word or char.x0 - word[-1].x1 <= 0.25 * (char.bottom - char.top)):
+                word.append(char)
+                continue
+            text = "".join(c.text for c in word).replace("♯", "#").replace("♭", "b")
+            if _CHORD_SYMBOL.match(text) and not (len(text) == 1 and word[0].bold):
+                found.append((word[0].x0, text))
+            word = [char] if char is not None else []
+    return sorted(found)
+
+
 def gradual_tempo_marks(page: Page, top: float, x0: float, x1: float, spacing: float) -> list[tuple[float, float, str]]:
     """Gradual tempo changes above the staff as (x0, x1, kind): "rit." / "rall." ("rit") and "accel."
     ("accel") from the text to the end of the dashed line after it, if any (dashes as short lines at

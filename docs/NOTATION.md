@@ -147,7 +147,7 @@ Columns:
 | 4–7-string guitar / 4–5-string bass | ✅ | ✅ | ✅ | Happen To Me | |
 | 8 strings or more | ⛔ | ⛔ | ⛔ | — | GP5 stores at most 7 strings (gives a clear error) |
 | Song lyrics | ⬜ | ✅ | ✅ | Happen To Me | Muted "Lyrics (voice)" track with one note per syllable, where it is printed: full lyrics in the GP5 (GP5 only has one lyrics track). With 7 tracks, it goes to the track that plays in the most bars with lyrics (warning about the bars without it). The 3D highway shows the full lyrics |
-| Chord names / diagrams | ⬜ | ⬜ | ✅ | — | |
+| Chord names / diagrams | ⬜ | ✅ | ✅ | — | "Am", "G/B", "C#m7b5"… above the tab, on the beat of the note under it; the diagram is what is played until the next name (at most to the end of the bar) |
 | Free text over notes | ⬜ | ⬜ | ✅ | — | |
 | Second voice | ⬜ | ⬜ | ✅ | — | Today: one voice per track |
 | Drums / percussion | ⬜ | ⬜ | ✅ | — | Out of scope for now |
