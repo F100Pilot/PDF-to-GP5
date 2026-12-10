@@ -7,6 +7,7 @@ As alterações acumulam-se em `[Unreleased]`; a versão só sobe quando várias
 
 ## [Unreleased]
 ### Alterado
+- Pista 3D mais leve em músicas longas: só os compassos à vista (da linha das cordas ao fim do nevoeiro) estão na cena; antes o three.js recalculava em cada frame todas as notas da música. Numa música de 400 compassos, o JavaScript por frame passa de 9,7 ms para 1,8 ms.
 - Pista 3D: o palm mute deixa de ser o laço por cima da nota e passa a uma cruz translúcida, da cor da corda, de canto a canto dentro da nota (também na nota que fica na corda e na barra de uma corda solta).
 - Pista 3D: as notas passam a ser transparentes, só com o contorno da cor da corda (como no Rocksmith), e chegam inclinadas 30°: nos últimos 3 segundos rodam devagar, no sentido dos ponteiros do relógio, até ficarem na horizontal no instante em que tocam a corda. Só as notas soltas rodam: os acordes (notas e quadro) e as cordas soltas (a barra ao longo dos trastes da mão) vêm sempre na horizontal.
 - Pista 3D: os rastos dos slides passam a ter uma curva pequena onde saem do rasto da nota anterior e onde entram no da nota seguinte, em vez de uma esquina.

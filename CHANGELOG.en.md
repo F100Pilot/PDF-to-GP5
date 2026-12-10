@@ -7,6 +7,7 @@ Changes accumulate under `[Unreleased]`; the version only goes up when several a
 
 ## [Unreleased]
 ### Changed
+- Lighter 3D highway on long songs: only the bars in view (from the strike line to the end of the fog) are in the scene; before, three.js recomputed every note of the song on each frame. On a 400-bar song, JavaScript per frame goes from 9.7 ms to 1.8 ms.
 - 3D highway: palm mute is no longer the bow tie above the note but a translucent cross, in the string's colour, from corner to corner inside the note (also on the note resting on the string and on an open string's bar).
 - 3D highway: the notes are now transparent, only an outline in the string's colour (as in Rocksmith), and they arrive tilted 30°: over the last 3 seconds they turn slowly clockwise until they lie level at the instant they reach the string. Only single notes turn: chords (notes and frame) and open strings (the bar across the hand's frets) always come level.
 - 3D highway: a slide's trail now has a small curve where it leaves the previous note's trail and where it meets the next note's, instead of a corner.

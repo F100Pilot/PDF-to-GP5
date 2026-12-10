@@ -7,6 +7,7 @@
   const TICKS_PER_QUARTER = 960; // alphaTab MIDI resolution
   const Z_PER_TICK = 4 / TICKS_PER_QUARTER; // highway length of a quarter note: 4 units
   const VIEW_AHEAD = 16 * TICKS_PER_QUARTER; // notes shown this far ahead of the strike line
+  const CHUNK_TICKS = 8 * TICKS_PER_QUARTER; // the lane is cut in chunks this long (see updateChunks)
   const SUSTAIN_MIN = TICKS_PER_QUARTER; // shorter notes get no sustain trail
   const TREMOLO_STEP = 0.25; // highway length of one stroke of a tremolo picking zigzag
   const SLIDE_IN_RUN = 1.2; // highway length of a slide into a note from nowhere
@@ -1019,10 +1020,13 @@
     if (!song) return;
     clearEffects(); // effects share the chord frame geometry disposed below
     stage.scene.remove(song.lane);
-    song.lane.traverse((object) => {
+    for (const chunk of song.chunks) song.lane.remove(chunk.group);
+    const free = (object) => {
       // Sprites share one geometry; outline shapes and decal planes are shared too.
       if (object.geometry && !object.isSprite && !object.geometry.userData.shared) object.geometry.dispose();
-    });
+    };
+    song.lane.traverse(free);
+    for (const chunk of song.chunks) chunk.group.traverse(free);
     for (const material of song.materials) material.dispose();
     song = null;
   }
@@ -1039,6 +1043,17 @@
     const chords = timeline.unroll(collected.chords).sort((a, b) => a.tick - b.tick);
     const anchors = computeAnchors(notes);
     const lane = new THREE.Group();
+    // What the lane shows, in chunks of CHUNK_TICKS by the tick each thing starts at: only the
+    // chunks in view are in the scene (updateChunks), so a long song costs no more per frame than
+    // a short one. `to`: the last tick a chunk's things reach (a long trail runs past its chunk).
+    const chunks = [];
+    const place = (object, fromTick, toTick = fromTick) => {
+      const index = Math.max(0, Math.floor(fromTick / CHUNK_TICKS));
+      if (!chunks[index]) chunks[index] = { group: new THREE.Group(), from: index * CHUNK_TICKS, to: fromTick, shown: false };
+      chunks[index].group.add(object);
+      chunks[index].to = Math.max(chunks[index].to, toTick);
+    };
+    const placeZ = (object, z0, z1) => place(object, -Math.max(z0, z1) / Z_PER_TICK, -Math.min(z0, z1) / Z_PER_TICK);
 
     const noteShapes = outlineShapes(0.8, 0.36);
     const unit = new THREE.BoxGeometry(1, 1, 1);
@@ -1066,7 +1081,7 @@
       mesh.scale.set(0.16, 0.06, Math.hypot(dx, dz));
       mesh.rotation.y = Math.atan2(dx, dz);
       mesh.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
-      lane.add(mesh);
+      placeZ(mesh, z0, z1);
     };
     // A slide's trail: straight in the middle, with a small curve where it leaves the trail before
     // it (``from``) and where it meets the note's own trail after it (``into``), so the trails flow
@@ -1082,7 +1097,7 @@
       const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.08, 8), material);
       mesh.scale.y = 0.06 / 0.16;
       mesh.position.y = y;
-      lane.add(mesh);
+      placeZ(mesh, z0, z1);
     };
     // Sustain as a tube: rises with the bend curve (Rocksmith style) and wiggles with vibrato.
     // Tremolo picking makes it a zigzag (straight strokes between the corners).
@@ -1100,7 +1115,7 @@
           points.push(new THREE.Vector3(x + side, y + bendValueAt(curve, tick) * BEND_RISE, -tick * Z_PER_TICK));
         }
         const zigzag = new THREE.CatmullRomCurve3(points, false, "catmullrom", 0); // tension 0: straight strokes
-        lane.add(new THREE.Mesh(new THREE.TubeGeometry(zigzag, points.length * 8, 0.05, 6), material));
+        placeZ(new THREE.Mesh(new THREE.TubeGeometry(zigzag, points.length * 8, 0.05, 6), material), points[0].z, points[points.length - 1].z);
         return;
       }
       for (let i = 0; i + 1 < curve.length; i += 1) {
@@ -1120,7 +1135,8 @@
       }
       if (points.length < 2 || points[0].distanceTo(points[points.length - 1]) < 0.01) return;
       const path = new THREE.CatmullRomCurve3(points, false, "centripetal");
-      lane.add(new THREE.Mesh(new THREE.TubeGeometry(path, points.length * 2, note.bendCurve ? 0.06 : 0.045, 6), material));
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(path, points.length * 2, note.bendCurve ? 0.06 : 0.045, 6), material);
+      placeZ(tube, points[0].z, points[points.length - 1].z);
     };
     const icon = (parent, kind, x, y, z, color) => {
       const sprite = new THREE.Sprite(iconMaterial(kind, color));
@@ -1176,7 +1192,7 @@
       if (note.bend) icon(head, note.bend, 0, marks.length ? 0.78 : 0.38, 0, "#ffd54f");
       note.rolls = !open && !inChord; // only single fretted notes turn; chords and open strings come level
       head.rotation.z = note.rolls ? noteRoll(Infinity) : 0;
-      lane.add(head);
+      place(head, note.tick);
       note.head = head;
       note.ms = timeline.tickToMs(note.tick);
       note.parts = [head]; // hidden when the note reaches the strings (a glowing copy takes over)
@@ -1220,7 +1236,7 @@
         const line = new THREE.Mesh(unit, beat ? beatMaterial : barMaterial);
         line.scale.set(FRETS + 1, beat ? 0.01 : 0.02, beat ? 0.03 : 0.08);
         line.position.set((FRETS - 1) / 2, 0.03, -(barStart + beat * beatTicks) * Z_PER_TICK);
-        lane.add(line);
+        place(line, barStart + beat * beatTicks);
       }
       const section = masterBar.section && masterBar.section.text ? masterBar.section.text : "";
       bars.push({ tick: barStart, section, number: masterBar.index + 1 });
@@ -1230,11 +1246,11 @@
       const z = -barStart * Z_PER_TICK;
       const number = label(String(masterBar.index + 1), 0.5, true, "#cfd8e3");
       number.position.set(x, 0.35, z);
-      lane.add(number);
+      place(number, barStart);
       if (section) {
         const name = label(section, 0.55, true, "#ffd54f");
         name.position.set(x, stringY(1, count) + 0.7, z);
-        lane.add(name);
+        place(name, barStart);
       }
     }
     const endTick = timeline.endTick;
@@ -1246,12 +1262,12 @@
       chord.frame = new THREE.EdgesGeometry(new THREE.BoxGeometry(width, top - bottom, 0.02));
       const frame = new THREE.LineSegments(chord.frame, chordMaterial);
       frame.position.set(chord.x, (top + bottom) / 2, -chord.tick * Z_PER_TICK);
-      lane.add(frame);
+      place(frame, chord.tick);
       // Chord name on top, when it changes (or comes back after more than a bar).
       if (chord.name && (chord.name !== lastName || chord.tick - lastTick > 4 * TICKS_PER_QUARTER)) {
         const name = label(chord.name, 0.6, true, "#ffffff");
         name.position.set(chord.x, top + 1.1, -chord.tick * Z_PER_TICK); // well above the notes
-        lane.add(name);
+        place(name, chord.tick);
       }
       if (chord.name) {
         lastName = chord.name;
@@ -1260,7 +1276,7 @@
       if (chord.brush) {
         const arrow = label(chord.brush, 0.7, true, "#ffd54f");
         arrow.position.set(fretX(chord.low) - 0.9, (top + bottom) / 2, -chord.tick * Z_PER_TICK);
-        lane.add(arrow);
+        place(arrow, chord.tick);
       }
     }
 
@@ -1271,7 +1287,7 @@
     ].filter(Boolean);
     clearEffects();
     song = {
-      lane, notes, anchors, count, materials, bars, endTick, chords, top, bottom, barCount: score.masterBars.length,
+      lane, chunks: chunks.filter(Boolean), notes, anchors, count, materials, bars, endTick, chords, top, bottom, barCount: score.masterBars.length,
       msToTick: timeline.msToTick, tickToMs: timeline.tickToMs, waveMesh: null,
       lyrics: collectLyrics(score, timedLyrics, timeline), nextHit: 0, nextChord: 0,
     };
@@ -1597,6 +1613,22 @@
     }
   }
 
+  // Only the lane's chunks between the strike line and the end of the fog are in the scene (past
+  // the strike line the lane is clipped; past the fog it is the background's colour): three.js
+  // then updates and sorts those few each frame, not every object of the song. The fog counts
+  // from the camera, which can be turned to look from ahead: its distance is added.
+  function updateChunks(tick) {
+    const ahead = tick + (stage.scene.fog.far + stage.camera.position.length()) / Z_PER_TICK;
+    const behind = tick - TICKS_PER_QUARTER;
+    for (const chunk of song.chunks) {
+      const show = chunk.from <= ahead && chunk.to >= behind;
+      if (show === chunk.shown) continue;
+      chunk.shown = show;
+      if (show) song.lane.add(chunk.group);
+      else song.lane.remove(chunk.group);
+    }
+  }
+
   function frame() {
     if (!running) return;
     requestAnimationFrame(frame);
@@ -1682,6 +1714,7 @@
     }
     stage.scene.fog.near = blend(stage.fogNear, stage.fogNear + TOP_HEIGHT);
     stage.scene.fog.far = blend(stage.fogFar, stage.fogFar + TOP_HEIGHT);
+    updateChunks(tick);
     updateHud(tick);
     stage.renderer.render(stage.scene, stage.camera);
   }
