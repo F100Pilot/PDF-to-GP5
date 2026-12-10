@@ -240,13 +240,11 @@ def navigation(text: str) -> tuple[str, str] | None:
     return None
 
 
-def _phrases_above(
-    page: Page, top: float, x0: float, x1: float, spacing: float, height: float
-) -> list[tuple[float, float, str]]:
-    """Phrases (words closer than a character height) above the staff as (x0, x1, text), music
-    glyphs included."""
+def _runs_above(page: Page, top: float, x0: float, x1: float, spacing: float, height: float) -> list[list[Char]]:
+    """Phrases (words closer than a character height) above the staff, up to ``height`` staff
+    spaces, as their characters, music glyphs included."""
     chars = [c for c in page.chars if x0 - spacing <= c.x0 <= x1 + spacing and top - height * spacing <= c.yc < top]
-    phrases: list[tuple[float, float, str]] = []
+    runs: list[list[Char]] = []
     for line in group_lines(chars):
         run: list[Char] = []
         for char in [*line.chars, None]:
@@ -254,10 +252,18 @@ def _phrases_above(
                 run.append(char)
                 continue
             if run:
-                text = line_text(TextLine(run))
-                phrases.append((run[0].x0, run[-1].x1, text))
+                runs.append(run)
             run = [char] if char is not None else []
-    return phrases
+    return runs
+
+
+def _phrases_above(
+    page: Page, top: float, x0: float, x1: float, spacing: float, height: float
+) -> list[tuple[float, float, str]]:
+    """Phrases above the staff as (x0, x1, text)."""
+    return [
+        (run[0].x0, run[-1].x1, line_text(TextLine(run))) for run in _runs_above(page, top, x0, x1, spacing, height)
+    ]
 
 
 def navigation_marks(
@@ -278,6 +284,46 @@ def navigation_marks(
         elif found:
             signs.append((end, found[1]))
     return sorted(signs), sorted(jumps)
+
+
+_GRADUAL_TEMPOS = (
+    ("a tempo", re.compile(r"\ba tempo\b", re.IGNORECASE)),
+    ("rit", re.compile(r"\b(?:rit|ritard|ritardando|rall|rallentando)\b\.?", re.IGNORECASE)),
+    ("accel", re.compile(r"\b(?:accel|accelerando)\b\.?", re.IGNORECASE)),
+)
+
+
+def gradual_tempo_marks(page: Page, top: float, x0: float, x1: float, spacing: float) -> list[tuple[float, float, str]]:
+    """Gradual tempo changes above the staff as (x0, x1, kind): "rit." / "rall." ("rit") and "accel."
+    ("accel") from the text to the end of the dashed line after it, if any (dashes as short lines at
+    the text's height, or typed); "a tempo" where it is printed."""
+    marks: list[tuple[float, float, str]] = []
+    for run in _runs_above(page, top, x0, x1, spacing, 8):
+        text = line_text(TextLine(run))
+        kind = next((name for name, pattern in _GRADUAL_TEMPOS if pattern.search(text)), None)
+        if kind is None:
+            continue
+        end = run[-1].x1
+        if kind != "a tempo":
+            middle = sum((c.top + c.bottom) / 2 for c in run) / len(run)
+            height = max(c.bottom - c.top for c in run)
+            dashes = sorted(
+                (
+                    s
+                    for s in page.segments
+                    if s.is_horizontal
+                    and s.x1 - s.x0 <= 1.5 * spacing
+                    and abs((s.top + s.bottom) / 2 - middle) <= 0.6 * height
+                    and s.x0 >= end - 1
+                ),
+                key=lambda s: s.x0,
+            )
+            for dash in dashes:
+                if dash.x0 - end > 1.5 * spacing:
+                    break
+                end = max(end, dash.x1)
+        marks.append((run[0].x0, end, kind))
+    return sorted(marks)
 
 
 def tempo_marks(page: Page, top: float, x0: float, x1: float, spacing: float) -> list[tuple[float, int]]:

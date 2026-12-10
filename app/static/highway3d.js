@@ -852,11 +852,23 @@
     let tempo = score.tempo || 120;
     let ms = 0;
     for (const { masterBar, tick } of order) {
-      const automations = masterBar.tempoAutomations || [];
+      const length = barLength(masterBar);
+      // A tempo change inside the bar (a rit. / accel. played beat by beat) starts where it falls.
+      const automations = [...(masterBar.tempoAutomations || [])].sort((a, b) => a.ratioPosition - b.ratioPosition);
+      let at = 0; // ticks into the bar
+      const reach = (until) => {
+        ms += (((until - at) / TICKS_PER_QUARTER) * 60000) / tempo;
+        at = until;
+      };
       for (const automation of automations) if (automation.ratioPosition <= 0.001) tempo = automation.value;
       tempoMap.push({ tick, ms, tempo });
-      ms += ((barLength(masterBar) / TICKS_PER_QUARTER) * 60000) / tempo;
-      for (const automation of automations) if (automation.ratioPosition > 0.001) tempo = automation.value;
+      for (const automation of automations) {
+        if (automation.ratioPosition <= 0.001) continue;
+        reach(automation.ratioPosition * length);
+        tempo = automation.value;
+        tempoMap.push({ tick: tick + at, ms, tempo });
+      }
+      reach(length);
     }
     const barOf = (tick) => {
       let low = 0;

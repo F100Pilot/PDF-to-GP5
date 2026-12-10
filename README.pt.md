@@ -67,7 +67,7 @@ Há notação que ainda não é convertida, ou é só em parte:
 - Acentos, staccato, dedilhação, crescendo/decrescendo (forquilhas) e marcas de palhetada (⊓ / V).
 - Trilos, tremolo picking, alavanca (dips e dives), vibrato largo, volume swell e bend + release + bend.
 - Slap/pop, rasgueado e harmónicos em PDFs exportados por editores (nas tabs em texto, `<12>` funciona).
-- Mudanças graduais de tempo (rit. / accel.).
+- Mudanças graduais de tempo (rit. / accel.) nas tabs em texto e nas imagens: só são lidas nos PDFs de editores.
 - Capo, nomes e diagramas de acordes, uma segunda voz na mesma pauta e bateria.
 
 A lista completa, técnica a técnica, está em [NOTACAO.md](docs/NOTACAO.md). Se a sua tab usa algo que falta, abra uma [issue](https://github.com/F100Pilot/PDF-to-GP5/issues) a descrever o compasso e o que devia ser.

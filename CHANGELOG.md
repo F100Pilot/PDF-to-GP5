@@ -7,6 +7,7 @@ As alterações acumulam-se em `[Unreleased]`; a versão só sobe quando várias
 
 ## [Unreleased]
 ### Adicionado
+- rit. / rall. / accel. nas tabs de editor: o andamento muda aos poucos, um pouco em cada tempo, desde onde está escrito até ao fim da linha tracejada, até ao andamento escrito a seguir ("♩ = 80"); sem ele, até 75 % (rit.) ou 133 % (accel.). "a tempo" volta ao andamento de antes. O relatório mostra cada um uma vez ("rit. 100→75 no c. 2"), e a partitura, a pista 3D e o vídeo/áudio seguem-no.
 - Quintinas e septinas nas tabs de editor (MuseScore): as notas por baixo de um "5" ou "7" com parêntese recto são lidas como quiálteras (5 ou 7 no tempo de 4) e escritas assim no GP5, como já acontecia com as tercinas e as sextinas. Antes, o ritmo desse compasso era estimado pelo espaçamento.
 - Biblioteca: botão **Abrir pasta** em cada música, que abre a subpasta dela (ficheiro Guitar Pro, áudio e capa) no explorador de ficheiros — no Explorador do Windows, no Finder ou no do Linux. Só com a aplicação aberta no próprio computador.
 ### Alterado

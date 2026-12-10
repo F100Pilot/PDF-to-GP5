@@ -387,7 +387,7 @@ Converting the same song again replaces its Guitar Pro file and keeps the audio 
 - Accents, staccato, fingering, crescendo/decrescendo hairpins, and pick-stroke marks (⊓ / V).
 - Trills, tremolo picking, whammy bar (dips and dives), wide vibrato, volume swells, and bend + release + bend.
 - Slap/pop, rasgueado, and harmonics in PDFs exported by editors (in text tabs, `<12>` works).
-- Gradual tempo changes (rit. / accel.).
+- Gradual tempo changes (rit. / accel.) in text tabs and pictures: they are only read in editors' PDFs.
 - Capo, chord names and diagrams, a second voice in the same staff, and drums.
 
 The full list, technique by technique, is in [`NOTATION.md`](NOTATION.md).

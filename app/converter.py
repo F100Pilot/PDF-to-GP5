@@ -15,7 +15,7 @@ from .extract.engraved_tab import extract_engraved_systems
 from .extract.metadata import SongMetadata, detect_metadata, detect_part_name, track_name_from_filename
 from .extract.pdf_reader import Page, PdfReadError, read_document
 from .extract.raster_tab import image_kind, read_image, read_pdf_page
-from .gp5_writer import MAX_STRINGS, MAX_TRACKS, LyricsInfo, SongInfo, write_gp5
+from .gp5_writer import MAX_STRINGS, MAX_TEMPO, MAX_TRACKS, MIN_TEMPO, LyricsInfo, SongInfo, write_gp5
 from .i18n import tr
 from .model import Score, ScoreBeat, ScoreMeasure, ScoreNote, TabSystem
 from .preview import render_preview
@@ -737,6 +737,8 @@ def _unify_bars(scores: list[Score], signature: tuple[int, int]) -> list[tuple[i
         repeat_times = max(m.repeat_times for m in column)
         endings = next((m.endings for m in column if m.endings), ())
         tempo = next((m.tempo for m in column if m.tempo), None)
+        gradual = next((m.gradual for m in column if m.gradual), None)
+        a_tempo = any(m.a_tempo for m in column)
         sign = next((m.sign for m in column if m.sign), None)
         jump = next((m.jump for m in column if m.jump), None)
         for track, measure in enumerate(column):
@@ -747,7 +749,67 @@ def _unify_bars(scores: list[Score], signature: tuple[int, int]) -> list[tuple[i
             measure.time_signature = signature
             measure.repeat_open, measure.repeat_times, measure.endings = repeat_open, repeat_times, endings
             measure.tempo, measure.sign, measure.jump = tempo, sign, jump
+            measure.gradual, measure.a_tempo = gradual, a_tempo
     return cut
+
+
+RIT_FACTOR, ACCEL_FACTOR = 0.75, 4 / 3  # where a rit. / accel. ends when no tempo is printed after it
+
+
+def _gradual_tempos(scores: list[Score], tempo: int) -> list[dict]:
+    """Play each rit. / accel. (a run of bars marked "gradual") as a tempo change on every beat,
+    from the tempo in force when it starts to the one printed after it ("♩ = 80") or, with none,
+    to RIT_FACTOR / ACCEL_FACTOR of it; "a tempo" after it goes back to where it started.
+    Returns the changes as {bar, through, kind, start, end} (bars numbered from 1)."""
+    measures = scores[0].measures
+    found: list[dict] = []
+    current = before = tempo
+    index = 0
+    while index < len(measures):
+        measure = measures[index]
+        if measure.a_tempo and not measure.tempo:
+            measure.tempo = before
+        current = measure.tempo or current
+        kind = measure.gradual
+        if not kind:
+            current = measure.tempo_steps[-1][1] if measure.tempo_steps else current
+            index += 1
+            continue
+        last = index
+        while last + 1 < len(measures) and measures[last + 1].gradual == kind and not measures[last + 1].tempo:
+            last += 1
+        after = measures[last + 1] if last + 1 < len(measures) else None
+        target = after.tempo if after is not None and after.tempo else None
+        start = current
+        end = target or round(start * (RIT_FACTOR if kind == "rit" else ACCEL_FACTOR))
+        end = min(MAX_TEMPO, max(MIN_TEMPO, end))
+        beats = []  # (bar, 32nds from its start) of every beat of the run but its first
+        for bar in range(index, last + 1):
+            numerator, denominator = measures[bar].time_signature or (4, 4)
+            step = 32 // denominator
+            beats.extend((bar, beat * step) for beat in range(numerator) if (bar, beat) != (index, 0))
+        count = len(beats) + 1
+        previous = start
+        for number, (bar, position) in enumerate(beats, start=1):
+            bpm = round(start + (end - start) * number / count)
+            if bpm == previous:  # a slight change over many beats: not every beat moves
+                continue
+            previous = bpm
+            for score in scores:
+                if position:
+                    score.measures[bar].tempo_steps.append((position, bpm))
+                else:
+                    score.measures[bar].tempo = bpm
+        through = last + 1  # the last bar (numbered from 1) whose tempo the change set
+        if after is not None and not after.tempo and not after.a_tempo:
+            for score in scores:
+                score.measures[last + 1].tempo = end  # the new tempo holds
+            through += 1
+        found.append({"bar": index + 1, "through": through, "kind": kind, "start": start, "end": end})
+        before = start
+        current = round(start + (end - start) * len(beats) / count)  # the run's last step
+        index = last + 1
+    return found
 
 
 def _tidy_navigation(scores: list[Score], tempo: int) -> list[str]:
@@ -760,7 +822,7 @@ def _tidy_navigation(scores: list[Score], tempo: int) -> list[str]:
         column = [score.measures[index] for score in scores]
         first = column[0]
         change = first.tempo if first.tempo and first.tempo != current else None
-        current = first.tempo or current
+        current = first.tempo_steps[-1][1] if first.tempo_steps else first.tempo or current
         marks = []
         for name in (first.sign, first.jump):
             if name and name in seen:
@@ -793,10 +855,13 @@ def _expand_repeats(scores: list[Score], track_reports: list[dict], order: list[
     """Write every track out in playing order (bars copied; repeat signs, voltas and D.C./D.S./Coda
     removed), and move the lyric syllables of each bar to every place the bar is played. A bar
     played after a jump gets the tempo in force at its place in the score."""
-    in_force: list[int] = []
+    in_force: list[int] = []  # at the start of each bar
+    at_end: list[int] = []  # after its tempo steps (a rit. / accel.)
     for measure in scores[0].measures:
         tempo = measure.tempo or tempo
         in_force.append(tempo)
+        tempo = measure.tempo_steps[-1][1] if measure.tempo_steps else tempo
+        at_end.append(tempo)
     for score in scores:
         measures = score.measures
         score.measures = [copy.deepcopy(measures[index]) for index in order]
@@ -808,7 +873,7 @@ def _expand_repeats(scores: list[Score], track_reports: list[dict], order: list[
             measure.tempo = in_force[index] if previous is not None and in_force[index] != previous else None
             if number == 1 and measures[index].tempo:
                 measure.tempo = measures[index].tempo
-            previous = in_force[index]
+            previous = at_end[index]
     for report in track_reports:
         by_bar: dict[int, list[tuple[int, float, str, bool]]] = {}
         for syllable in report["_lyrics"]:
@@ -945,9 +1010,19 @@ def convert_many(pdfs: list[bytes], options: ConversionOptions) -> ConversionRes
                 f"Bar {bar}: the notes do not fit the bar's time signature; the excess was cut.",
             )
         )
+    gradual = _gradual_tempos(scores, tempo)
     song_warnings: list[str] = _tidy_navigation(scores, tempo)
     repeats = sum(1 for measure in scores[0].measures if measure.repeat_times)
-    tempo_changes = [{"bar": n, "tempo": m.tempo} for n, m in enumerate(scores[0].measures, start=1) if m.tempo]
+    # The report lists a rit. / accel. once ("rit. 120→90"), not each of its steps.
+    in_ramps = {bar for change in gradual for bar in range(change["bar"], change["through"] + 1)}
+    tempo_changes = [
+        {"bar": n, "tempo": m.tempo} for n, m in enumerate(scores[0].measures, start=1) if m.tempo and n not in in_ramps
+    ]
+    tempo_changes += [
+        {"bar": c["bar"], "tempo": f"{'rit.' if c['kind'] == 'rit' else 'accel.'} {c['start']}→{c['end']}"}
+        for c in gradual
+    ]
+    tempo_changes.sort(key=lambda change: change["bar"])
     navigation = [
         {"bar": n, "name": name} for n, m in enumerate(scores[0].measures, start=1) for name in (m.sign, m.jump) if name
     ]

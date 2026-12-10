@@ -63,7 +63,8 @@ Columns:
 | Time signature (4/4, 6/8…) | ⬜ | ✅ | ✅ | Happen To Me | Glyphs `U+E080`–`E08B`; not yet in text |
 | Time signature change mid-song | ⬜ | ✅ | ✅ | — | Stacked SMuFL digits (MuseScore); the cautionary signature at the end of the line and the number of multi-bar rests are ignored. Text tabs: no |
 | Initial tempo (♩ = 118, "Tempo: 120", "120 bpm") | ✅ | ✅ | ✅ | Happen To Me | |
-| Tempo change mid-song | ✅ | ✅ | ✅ | Happen To Me (`♩ = 118` in bar 1) | "♩ = 90", "= 90", "Tempo 90", "90 bpm" above the tab; the mark in bar 1 is the song's tempo. No rit./accel. |
+| rit. / rall. / accel. and "a tempo" | ⬜ | ✅ | ✅ | — | Above the tab, to the end of the dashed line; a tempo change on each beat, up to the next "♩ = N" (without one: 75 % for rit., 133 % for accel.); "a tempo" goes back to the tempo before |
+| Tempo change mid-song | ✅ | ✅ | ✅ | Happen To Me (`♩ = 118` in bar 1) | "♩ = 90", "= 90", "Tempo 90", "90 bpm" above the tab; the mark in bar 1 is the song's tempo |
 | Key signature | ⬜ | ⬜ | ✅ | — | |
 | Repeats `‖: :‖` and "x3" | ✅ `\|: :\|` | ✅ | ✅ | — | Engraved: SMuFL repeat dots and "x3" above; text: `\|:` `:\|` `\|*` `\|o` and "x3" after the line (without signs: the whole line repeats). Without a number: 2 times. "Written out" option (Rocksmith): bars copied in playback order |
 | 1st/2nd endings (volta brackets) | ⬜ | ✅ | ✅ | — | "1.", "2.", "1., 2." above the staff with the bracket line |

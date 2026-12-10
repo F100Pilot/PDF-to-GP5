@@ -7,6 +7,7 @@ Changes accumulate under `[Unreleased]`; the version only goes up when several a
 
 ## [Unreleased]
 ### Added
+- rit. / rall. / accel. in editors' tabs: the tempo changes little by little, a step on each beat, from where it is printed to the end of its dashed line, down or up to the tempo printed next ("♩ = 80"); without one, to 75 % (rit.) or 133 % (accel.). "a tempo" goes back to the tempo before. The report shows each once ("rit. 100→75 in bar 2"), and the score, the 3D highway and the video/audio follow it.
 - Quintuplets and septuplets in editors' tabs (MuseScore): the notes under a bracketed "5" or "7" are read as tuplets (5 or 7 in the time of 4) and written that way in the GP5, as triplets and sextuplets already were. Before, the rhythm of that bar was estimated from the spacing.
 - Library: an **Open folder** button on each song, opening its subfolder (Guitar Pro file, audio and cover) in the file manager — Windows Explorer, Finder or Linux's. Only with the app opened on the computer itself.
 ### Changed

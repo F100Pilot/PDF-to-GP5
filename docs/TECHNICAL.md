@@ -216,7 +216,7 @@ Behind a reverse proxy, rate limiting uses the proxy's IP unless you configure `
 - In engraved tabs, stems/rhythmic note values, techniques drawn as curves and the notation staff are not interpreted.
 - In images (OCR): numbers, string lines, bar lines, drawn rhythm and written techniques (H/P, P.M., let ring, harmonics), slides, vibrato, ties and bends (at 1000 px bends fail more); "(1)" may come out as "11"; numbers that touch the string line (without the white space editors leave) or very small images may fail. A text tab in an image is not read yet.
 - One track per PDF (within each PDF, lines with a number of strings different from the majority are ignored, with a warning). Maximum of 7 tracks (MIDI channels of port 1, without the percussion channel).
-- Spelled-out chords, ritardando/accelerando ("rit.", "accel.") and, in text tabs, time signature changes are not converted. Repeats, endings, D.C./D.S./Coda/Fine and tempo marks are only read above the tab itself (on a staff with notation and tab, signs printed only on the notation are not read). GP5 stores each navigation sign (Segno, Coda, D.S. al Coda…) only once per song.
+- Spelled-out chords and, in text tabs, time signature changes and ritardando/accelerando ("rit.", "accel.", read only in editors' PDFs) are not converted. Repeats, endings, D.C./D.S./Coda/Fine and tempo marks are only read above the tab itself (on a staff with notation and tab, signs printed only on the notation are not read). GP5 stores each navigation sign (Segno, Coda, D.S. al Coda…) only once per song.
 
 ## Versions
 

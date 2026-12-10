@@ -350,6 +350,13 @@ def _spacing_measures(
             for x, bpm in pending_tempos:
                 if x < end:
                     produced[0].tempo = bpm
+            for a, b, kind in system.gradual_tempos:
+                if kind == "a tempo":
+                    if start - tolerance <= a < end - tolerance:
+                        produced[0].a_tempo = True
+                elif a < end - tolerance and b > start + tolerance:  # the change runs through this bar
+                    for measure in produced:
+                        measure.gradual = kind
             for x, name in pending_starts:
                 if x < end:
                     produced[0].sign = name

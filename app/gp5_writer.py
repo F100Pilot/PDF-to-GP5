@@ -121,6 +121,21 @@ def _make_note(beat: gp.Beat, note: ScoreNote) -> gp.Note:
     return gp.Note(beat, value=note.fret, string=note.string, type=note_type, effect=effect, velocity=velocity)
 
 
+def _set_tempo(beat: gp.Beat | None, bpm: int | None) -> None:
+    if beat is not None and bpm and MIN_TEMPO <= bpm <= MAX_TEMPO:
+        beat.effect.mixTableChange = gp.MixTableChange(tempo=gp.MixTableItem(value=bpm), hideTempo=False)
+
+
+def _beat_at(gp_beats: list[gp.Beat], beats: list[ScoreBeat], position: int) -> gp.Beat | None:
+    """The beat starting at ``position`` (32nds into the bar), else the first one after it."""
+    start = 0
+    for gp_beat, beat in zip(gp_beats, beats, strict=True):
+        if start >= position:
+            return gp_beat
+        start += beat.duration
+    return None
+
+
 def _make_beat(voice: gp.Voice, beat: ScoreBeat) -> gp.Beat:
     value, dotted = _UNITS_TO_DURATION[beat.units]
     duration = gp.Duration(value=value, isDotted=dotted)
@@ -191,11 +206,12 @@ def _build_track(song: gp.Song, number: int, score: Score) -> gp.Track:
         gp_measure = gp.Measure(track, header)
         voice = gp_measure.voices[0]
         voice.beats.extend(_make_beat(voice, b) for b in measure.beats)
-        if number == 1 and measure.tempo and MIN_TEMPO <= measure.tempo <= MAX_TEMPO and voice.beats:
-            # A tempo change is stored once, on the first beat of the bar in the first track.
-            voice.beats[0].effect.mixTableChange = gp.MixTableChange(
-                tempo=gp.MixTableItem(value=measure.tempo), hideTempo=False
-            )
+        if number == 1:
+            # Tempo changes are stored once, in the first track: on the first beat of the bar, and
+            # a rit. / accel.'s steps on the beat starting where each falls (or the next one).
+            _set_tempo(voice.beats[0] if voice.beats else None, measure.tempo)
+            for position, bpm in measure.tempo_steps:
+                _set_tempo(_beat_at(voice.beats, measure.beats, position), bpm)
         # Guitar Pro itself stores one empty beat in the unused second voice.
         second = gp_measure.voices[1]
         second.beats.append(gp.Beat(second, status=gp.BeatStatus.empty))

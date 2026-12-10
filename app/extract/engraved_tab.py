@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
 from ..model import Link, TabEvent, TabSystem
 from .annotations import dynamics, hairpins, lyrics, section_labels
 from .bar_signs import (
+    gradual_tempo_marks,
     navigation_marks,
     repeat_counts,
     repeat_signs,
@@ -771,6 +772,7 @@ def extract_engraved_systems(page: Page) -> list[TabSystem]:
             rest_counts=rest_counts(page, top, x0, x1, spacing, bars, [e.x for e in events], ends),
             endings=voltas(page, top, x0, x1, spacing, bars),
             tempos=tempo_marks(page, top, x0, x1, spacing),
+            gradual_tempos=gradual_tempo_marks(page, top, x0, x1, spacing),
             signs=signs,
             jumps=jumps,
             rhythm=[

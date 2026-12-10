@@ -217,7 +217,7 @@ Atrás de um reverse proxy, o rate limiting usa o IP do proxy a menos que se con
 - Em tabs gravadas, hastes/figuras rítmicas, técnicas desenhadas como curvas e a pauta de notação não são interpretadas.
 - Em imagens (OCR): números, linhas das cordas, barras de compasso, ritmo desenhado e técnicas escritas (H/P, P.M., let ring, harmónicos), slides, vibrato, ligaduras e bends (a 1000 px os bends falham mais); "(1)" pode sair "11"; números que tocam na linha da corda (sem o espaço em branco que os editores deixam) ou imagens muito pequenas podem falhar. Tab em texto numa imagem ainda não é lida.
 - Uma track por PDF (dentro de cada PDF, linhas com número de cordas diferente do maioritário são ignoradas, com aviso). Máximo de 7 tracks (canais MIDI da porta 1, sem o canal de percussão).
-- Acordes por extenso, ritardando/accelerando ("rit.", "accel.") e, nas tabs em texto, mudanças de compasso não são convertidos. Repetições, voltas, D.C./D.S./Coda/Fine e marcas de tempo só são lidos por cima da própria tab (numa pauta com notação e tab, os sinais impressos só na notação não são lidos). O GP5 guarda cada sinal de navegação (Segno, Coda, D.S. al Coda…) uma só vez por música.
+- Acordes por extenso e, nas tabs em texto, mudanças de compasso e ritardando/accelerando ("rit.", "accel.", lidos só nos PDFs de editores) não são convertidos. Repetições, voltas, D.C./D.S./Coda/Fine e marcas de tempo só são lidos por cima da própria tab (numa pauta com notação e tab, os sinais impressos só na notação não são lidos). O GP5 guarda cada sinal de navegação (Segno, Coda, D.S. al Coda…) uma só vez por música.
 
 ## Versões
 

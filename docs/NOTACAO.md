@@ -63,7 +63,8 @@ Colunas:
 | Indicação de compasso (4/4, 6/8…) | ⬜ | ✅ | ✅ | Happen To Me | Glifos `U+E080`–`E08B`; texto ainda não |
 | Mudança de compasso a meio | ⬜ | ✅ | ✅ | — | Algarismos SMuFL empilhados (MuseScore); o compasso de aviso no fim da linha e o número das pausas de vários compassos são ignorados. Tabs em texto: não |
 | Tempo inicial (♩ = 118, "Tempo: 120", "120 bpm") | ✅ | ✅ | ✅ | Happen To Me | |
-| Mudança de tempo a meio | ✅ | ✅ | ✅ | Happen To Me (`♩ = 118` no c. 1) | "♩ = 90", "= 90", "Tempo 90", "90 bpm" por cima da tab; a marca do c. 1 é o tempo da música. Sem rit./accel. |
+| rit. / rall. / accel. e "a tempo" | ⬜ | ✅ | ✅ | — | Por cima da tab, até ao fim da linha tracejada; uma mudança de andamento por tempo, até ao "♩ = N" seguinte (sem ele: 75 % no rit., 133 % no accel.); "a tempo" volta ao andamento de antes |
+| Mudança de tempo a meio | ✅ | ✅ | ✅ | Happen To Me (`♩ = 118` no c. 1) | "♩ = 90", "= 90", "Tempo 90", "90 bpm" por cima da tab; a marca do c. 1 é o tempo da música |
 | Armação de clave | ⬜ | ⬜ | ✅ | — | |
 | Repetições `‖: :‖` e "x3" | ✅ `\|: :\|` | ✅ | ✅ | — | Gravada: pontos de repetição SMuFL e "x3" por cima; texto: `\|:` `:\|` `\|*` `\|o` e "x3" depois da linha (sem sinais: a linha inteira repete). Sem número: 2 vezes. Opção "por extenso" (Rocksmith): compassos copiados pela ordem de reprodução |
 | Casas de 1.ª/2.ª vez (voltas) | ⬜ | ✅ | ✅ | — | "1.", "2.", "1., 2." por cima da pauta com a linha do colchete |
