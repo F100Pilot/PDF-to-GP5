@@ -86,7 +86,7 @@
     const songs = window.Library ? window.Library.songs() : [];
     for (const song of songs) {
       list.push({
-        label: T("Abrir {name}", { name: [song.title || T("Sem título"), song.artist].filter(Boolean).join(" — ") }),
+        label: T("Abrir {name}", { name: songLabel(song.title, song.artist) }),
         group: T("Biblioteca"),
         run: () => window.Library.open(song.key),
       });
@@ -102,12 +102,11 @@
   let active = 0;
   let returnFocus = null;
 
-  const normalize = (text) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
   function filter() {
-    const words = normalize(input.value).split(/\s+/).filter(Boolean);
+    const words = searchFold(input.value).split(/\s+/).filter(Boolean);
     shown = commands().filter((command) => {
-      const text = normalize(`${command.label} ${command.group}`);
+      const text = searchFold(`${command.label} ${command.group}`);
       return words.every((word) => text.includes(word));
     });
     active = 0;

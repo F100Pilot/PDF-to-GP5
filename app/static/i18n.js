@@ -62,6 +62,17 @@ function T(pt, vars) {
   return s;
 }
 
+// Shared by the scripts that list songs (library, sidebar, command palette).
+// Text a search is matched against: no accents, lower case ("Canção" → "cancao").
+function searchFold(text) {
+  return String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+// A song's name as the page shows it: "Title — Artist", or "Sem título" without a title.
+function songLabel(title, artist) {
+  return [title || T("Sem título"), artist].filter(Boolean).join(" — ");
+}
+
 const I18N_ATTRS = ["title", "aria-label", "placeholder", "alt", "data-name"];
 
 // Translate a text in place, keeping the whitespace around it (it separates

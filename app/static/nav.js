@@ -61,7 +61,7 @@
   // app.js announces each converted song: name it everywhere and open its result.
   document.addEventListener("song-converted", (event) => {
     const { title, artist, tracks, tempo } = event.detail;
-    const name = [title || T("Sem título"), artist].filter(Boolean).join(" — ");
+    const name = songLabel(title, artist);
     for (const line of document.querySelectorAll("[data-song-line]")) line.textContent = name;
     document.getElementById("rail-song-title").textContent = title || T("Sem título");
     const details = [artist, tracks === 1 ? T("{n} track", { n: tracks }) : T("{n} tracks", { n: tracks }), tempo ? `${tempo} BPM` : ""];

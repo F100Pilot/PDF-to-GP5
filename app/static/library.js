@@ -276,7 +276,6 @@
     }).catch(() => {});
   }
 
-  const normalize = (text) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
   // Covers: the album cover from the internet (iTunes, through the server) or an image chosen here.
   const COVER_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -425,8 +424,8 @@
   }
 
   function render() {
-    const query = normalize(search.value.trim());
-    const shown = songs.filter((song) => !query || normalize(`${song.title} ${song.artist}`).includes(query));
+    const query = searchFold(search.value.trim());
+    const shown = songs.filter((song) => !query || searchFold(`${song.title} ${song.artist}`).includes(query));
     for (const url of coverUrls) URL.revokeObjectURL(url);
     coverUrls = [];
     list.replaceChildren(...shown.map(card));
@@ -570,7 +569,6 @@
   }
 
   const when = (time) => new Date(time).toLocaleString(LANG === "pt" ? "pt-PT" : LANG, { dateStyle: "short", timeStyle: "short" });
-  const songName = (song) => [song.title || T("Sem título"), song.artist].filter(Boolean).join(" — ");
 
   // One row: a check box to take the song; `existing`: also whether to replace the library's copy.
   function row(song, existing) {
@@ -582,7 +580,7 @@
     take.className = "take";
     take.value = song.key;
     const name = document.createElement("span");
-    name.textContent = songName(song);
+    name.textContent = songLabel(song.title, song.artist);
     label.append(take, name);
     const details = document.createElement("span");
     details.className = "muted";
