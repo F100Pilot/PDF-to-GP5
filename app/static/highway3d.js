@@ -1015,7 +1015,7 @@
     });
   }
 
-  // Free the GPU resources of the previous track (label materials are shared and kept).
+  // Free the GPU resources of the previous track (icons and fixed labels are shared and kept).
   function disposeSong() {
     if (!song) return;
     clearEffects(); // effects share the chord frame geometry disposed below
@@ -1027,6 +1027,14 @@
     };
     song.lane.traverse(free);
     for (const chunk of song.chunks) chunk.group.traverse(free);
+    // The lane's labels (bar numbers, sections, chord names, strum arrows) belong to this song:
+    // their textures go with it (a 400-bar song leaves 400 of them). The fixed ones stay cached.
+    for (const [key, material] of labelCache) {
+      if (!key.startsWith("lane:")) continue;
+      material.map.dispose();
+      material.dispose();
+      labelCache.delete(key);
+    }
     for (const material of song.materials) material.dispose();
     song = null;
   }
